@@ -61,14 +61,14 @@ git -C ~/pstack-antigravity pull --ff-only
 ├── pstack/                             # Generated, ready-to-install Antigravity plugin
 └── .github/workflows/
     ├── ci.yml                          # Drift check + packaging linter + bash syntax check
-    └── sync-upstream.yml               # Daily automated upstream check -> rebuild -> PR (or Issue on mapping gap)
+    └── sync-upstream.yml               # 6-hour automated upstream check -> rebuild -> PR (or Issue on mapping gap)
 ```
 
 ## Syncing a new upstream release
 
 ### Automatic (GitHub Actions)
 
-`.github/workflows/sync-upstream.yml` checks `cursor/plugins/pstack` every day at `03:00 UTC` (and on manual **Run workflow**):
+`.github/workflows/sync-upstream.yml` checks `cursor/plugins/pstack` every six hours at `03:23`, `09:23`, `15:23`, and `21:23 UTC`, and runs on manual **Run workflow**:
 
 - If upstream changed and `build-antigravity-pstack.mjs` + `lint-port.mjs` pass, it opens a pull request updating `upstream/pstack/`, `overlay/plugin.json`, `overlay/README.md`, `README.md`, `README.ko.md`, and `pstack/`.
 - If upstream introduced an unmapped Cursor tool name or broken link, it opens an issue with the exact failing check so the adapter can be updated before merging.

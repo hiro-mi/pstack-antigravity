@@ -2,8 +2,7 @@ name: Sync Upstream pstack
 
 on:
   schedule:
-    # Daily at 03:00 UTC (12:00 KST)
-    - cron: "0 3 * * *"
+    - cron: "23 3,9,15,21 * * *"
   workflow_dispatch:
 
 permissions:

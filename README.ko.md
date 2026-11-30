@@ -61,14 +61,14 @@ git -C ~/pstack-antigravity pull --ff-only
 ├── pstack/                             # 생성된 Antigravity 설치용 플러그인
 └── .github/workflows/
     ├── ci.yml                          # 드리프트 검사 + 패키징 린터 + 셸 문법 검사
-    └── sync-upstream.yml               # 매일 자동 업스트림 확인 → 재생성 → PR 생성 (매핑 누락 시 Issue 생성)
+    └── sync-upstream.yml               # 6시간 주기 업스트림 확인 → 재생성 → PR 생성 (매핑 누락 시 Issue 생성)
 ```
 
 ## 업스트림 새 버전 동기화
 
 ### 자동 동기화 (GitHub Actions)
 
-`.github/workflows/sync-upstream.yml`이 매일 `03:00 UTC`(한국 시각 `12:00`) 또는 **Actions** 탭의 **Run workflow** 실행 시 `cursor/plugins/pstack` 최신본을 확인한다.
+`.github/workflows/sync-upstream.yml`이 6시간마다 한국 시각 `00:23`, `06:23`, `12:23`, `18:23`과 **Actions** 탭의 **Run workflow** 실행 시 `cursor/plugins/pstack` 최신본을 확인한다.
 
 - 업스트림 변경이 있고 `build-antigravity-pstack.mjs`와 `lint-port.mjs`가 통과하면 `upstream/pstack/`, `overlay/plugin.json`, `overlay/README.md`, `README.md`, `README.ko.md`, `pstack/`을 갱신하는 Pull Request를 자동으로 연다.
 - 업스트림에 매핑이 빠진 새 Cursor 도구나 깨진 링크가 추가되면 실패 원인을 담은 GitHub Issue를 자동으로 열어 어댑터 수정 지점을 알려 준다.
