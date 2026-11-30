@@ -4,12 +4,10 @@ In this page you install the plugin, pick which models pstack uses, and run your
 
 ## Install the plugin
 
-In a terminal, clone the Antigravity port repository and install the plugin:
+In a terminal, install (or update) the Antigravity port directly from GitHub:
 
 ```bash
-git clone https://github.com/paul-0320/pstack-antigravity.git
-agy plugin validate ./pstack-antigravity/pstack --strict
-agy plugin install ./pstack-antigravity/pstack
+agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
 agy plugin list
 ```
 

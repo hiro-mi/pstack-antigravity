@@ -11,19 +11,33 @@
 - **Update-safe model config (drop-in override):** `/setup-pstack` detects models entitled in your account (`swarm{action:"models", all:true}` / `agy models`) and writes your preferences to `~/.gemini/config/pstack-models.md`, outside the plugin directory. Reinstalling or updating `pstack` preserves your choices.
 - **Reproducible upstream sync:** `upstream/pstack/` stays unmodified on the `upstream` vendor branch, while `overlay/` holds only 8 Antigravity-specific files. `scripts/build-antigravity-pstack.mjs` deterministically builds `pstack/` and fails if an upstream release adds an unmapped Cursor tool name or dangling link.
 
-## Install
+## Install & Update
+
+Run the same single command for both first-time installation and updating to a newer release (your `~/.gemini/config/pstack-models.md` model preferences live outside the plugin folder and stay intact):
 
 ```bash
-git clone https://github.com/paul-0320/pstack-antigravity.git
-agy plugin validate ./pstack-antigravity/pstack --strict
-agy plugin install ./pstack-antigravity/pstack
+agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
 agy plugin list
 ```
 
-Validate the hosted plugin before cloning:
+Validate the hosted plugin before installing:
 
 ```bash
 agy plugin validate https://github.com/paul-0320/pstack-antigravity/tree/main/pstack --strict
+```
+
+### Git-tracked install (optional)
+
+To bind your installation directly to a local clone so `git pull` updates the active plugin in place without re-running `agy plugin install`:
+
+```bash
+git clone https://github.com/paul-0320/pstack-antigravity.git ~/pstack-antigravity
+mkdir -p ~/.gemini/config/plugins
+rm -rf ~/.gemini/config/plugins/pstack
+ln -s ~/pstack-antigravity/pstack ~/.gemini/config/plugins/pstack
+
+# Pull new upstream releases anytime (or on a schedule):
+git -C ~/pstack-antigravity pull --ff-only
 ```
 
 ## Quick start

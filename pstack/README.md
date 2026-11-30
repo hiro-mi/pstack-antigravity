@@ -17,16 +17,16 @@ This port requires **only Antigravity (`agy`)** — no external CLI wrappers, no
 - Upstream `/swarm` is renamed to `/pstack-swarm` to avoid colliding with Antigravity's built-in `/swarm` command.
 - Cursor-only features (Cursor Automations, Bugbot, `cursor-team-kit`, Cloud Agents) are mapped to Antigravity equivalents or skipped with a one-line note per [`docs/harness/antigravity.md`](./docs/harness/antigravity.md).
 
-## Install
+## Install & Update
+
+Run the same command to install or update to the latest release (personal model settings in `~/.gemini/config/pstack-models.md` are preserved):
 
 ```bash
-git clone https://github.com/paul-0320/pstack-antigravity.git
-agy plugin validate ./pstack-antigravity/pstack --strict
-agy plugin install ./pstack-antigravity/pstack
+agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
 agy plugin list
 ```
 
-You can also validate the hosted tree before cloning:
+Validate the hosted tree before installing:
 
 ```bash
 agy plugin validate https://github.com/paul-0320/pstack-antigravity/tree/main/pstack --strict

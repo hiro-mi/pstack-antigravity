@@ -11,19 +11,33 @@
 - **업데이트해도 유지되는 모델 설정**: `/setup-pstack`이 계정에서 쓸 수 있는 모델(`swarm{action:"models", all:true}` / `agy models`)을 감지해 플러그인 폴더 밖의 `~/.gemini/config/pstack-models.md`에 저장한다. 플러그인을 재설치하거나 업데이트해도 개인 모델 선택이 덮어쓰이지 않는다.
 - **재현 가능한 업스트림 동기화**: `upstream/pstack/`에는 업스트림 원본을 그대로 두고 `overlay/`에는 Antigravity 전용 파일 8개만 유지한다. `scripts/build-antigravity-pstack.mjs`가 `pstack/` 완성본을 결정적으로 생성하며, 업스트림에 번역표가 빠진 Cursor 도구나 깨진 링크가 생기면 빌드를 실패시킨다.
 
-## 설치
+## 설치 및 업데이트
+
+최초 설치와 새 버전 업데이트 모두 아래 명령 한 줄로 실행한다(`~/.gemini/config/pstack-models.md`에 저장한 개인 모델 설정은 플러그인 폴더 밖에 있어 덮어써지지 않는다).
 
 ```bash
-git clone https://github.com/paul-0320/pstack-antigravity.git
-agy plugin validate ./pstack-antigravity/pstack --strict
-agy plugin install ./pstack-antigravity/pstack
+agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
 agy plugin list
 ```
 
-클론 전에 GitHub에 올라간 플러그인을 먼저 검증할 수 있다.
+설치 전에 원격 플러그인 규격을 먼저 검증하려면 아래 명령을 실행한다.
 
 ```bash
 agy plugin validate https://github.com/paul-0320/pstack-antigravity/tree/main/pstack --strict
+```
+
+### 로컬 클론 연동 설치 (선택)
+
+설치본을 로컬 Git 클론에 직접 연결해 두고 `agy plugin install` 재실행 없이 `git pull`만으로 최신 버전을 반영하려면 심볼릭 링크로 연결한다.
+
+```bash
+git clone https://github.com/paul-0320/pstack-antigravity.git ~/pstack-antigravity
+mkdir -p ~/.gemini/config/plugins
+rm -rf ~/.gemini/config/plugins/pstack
+ln -s ~/pstack-antigravity/pstack ~/.gemini/config/plugins/pstack
+
+# 이후 새 릴리스 반영 (또는 개인 스케줄러에 등록):
+git -C ~/pstack-antigravity pull --ff-only
 ```
 
 ## 빠른 시작
