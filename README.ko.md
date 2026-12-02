@@ -8,12 +8,12 @@
 
 - **순수 Antigravity 기반**: Antigravity(`agy`)만 있으면 동작한다. 병렬 작업과 멀티벤더 패널은 Antigravity 내장 `swarm` 도구와 `invoke_subagent`로 실행하며, 외부 CLI 래퍼나 특정 머신 경로를 요구하지 않는다.
 - **`/swarm` 명령 충돌 회피**: Antigravity 내장 `/swarm` 명령과 겹치지 않도록 업스트림 `/swarm` 스킬을 `/pstack-swarm`으로 개명한다.
-- **업데이트해도 유지되는 모델 설정**: `/setup-pstack`이 계정에서 쓸 수 있는 모델(`swarm{action:"models", all:true}` / `agy models`)을 감지해 플러그인 폴더 밖의 `~/.gemini/config/pstack-models.md`에 저장한다. 플러그인을 재설치하거나 업데이트해도 개인 모델 선택이 덮어쓰이지 않는다.
+- **업데이트해도 유지되는 모델 설정**: `/setup-pstack`이 계정에서 쓸 수 있는 모델(`swarm{action:"models", all:true}` / `agy models`)을 감지해 플러그인 폴더 밖의 `~/.gemini/config/rules/pstack-models.md` (`trigger: always_on`)에 저장한다. 플러그인을 재설치하거나 업데이트해도 개인 모델 선택이 덮어쓰이지 않는다.
 - **재현 가능한 업스트림 동기화**: `upstream/pstack/`에는 업스트림 원본을 그대로 두고 `overlay/`에는 Antigravity 전용 파일 8개만 유지한다. `scripts/build-antigravity-pstack.mjs`가 `pstack/` 완성본을 결정적으로 생성하며, 업스트림에 번역표가 빠진 Cursor 도구나 깨진 링크가 생기면 빌드를 실패시킨다.
 
 ## 설치 및 업데이트
 
-최초 설치와 새 버전 업데이트 모두 아래 명령 한 줄로 실행한다(`~/.gemini/config/pstack-models.md`에 저장한 개인 모델 설정은 플러그인 폴더 밖에 있어 덮어써지지 않는다).
+최초 설치와 새 버전 업데이트 모두 아래 명령 한 줄로 실행한다(`~/.gemini/config/rules/pstack-models.md`에 저장한 개인 모델 설정은 플러그인 폴더 밖에 있어 덮어써지지 않는다).
 
 ```bash
 agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
@@ -42,7 +42,7 @@ git -C ~/pstack-antigravity pull --ff-only
 
 ## 빠른 시작
 
-1. Antigravity에서 `/setup-pstack`을 실행해 계정에서 사용 가능한 모델을 감지하고 `~/.gemini/config/pstack-models.md`를 생성한다.
+1. Antigravity에서 `/setup-pstack`을 실행해 계정에서 사용 가능한 모델을 감지하고 `~/.gemini/config/rules/pstack-models.md`를 생성한다.
 2. 중요한 개발 작업 앞에 `/poteto-mode`를 붙여 시작한다.
 3. Cursor와 Antigravity 간 전체 도구·경로 대응표는 [`pstack/docs/harness/antigravity.md`](./pstack/docs/harness/antigravity.md)에서, 단계별 사용 가이드는 [`pstack/docs/guide/README.md`](./pstack/docs/guide/README.md)에서 확인한다.
 

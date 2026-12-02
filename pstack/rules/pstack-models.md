@@ -9,10 +9,10 @@ description: "Read ONLY when a pstack skill (/poteto-mode, /arena, /interrogate,
 
 ## Configuration lookup order (drop-in override)
 
-1. **User override (highest priority):** Read `~/.gemini/config/pstack-models.md` if it exists. `/setup-pstack` writes your personal model choices there — outside the plugin directory — so reinstalling or updating this plugin never overwrites your configuration.
-2. **Plugin defaults (fallback):** For any role without a line in `~/.gemini/config/pstack-models.md`, use the default role lines below.
+1. **User override (highest priority):** Read `~/.gemini/config/rules/pstack-models.md` if it exists (loaded automatically as a user rule with `trigger: always_on`). `/setup-pstack` writes your personal model choices there — inside `~/.gemini/config/rules/` and outside the plugin directory — so Antigravity can always read it and reinstalling or updating this plugin never overwrites your configuration.
+2. **Plugin defaults (fallback):** For any role without a line in `~/.gemini/config/rules/pstack-models.md`, use the default role lines below.
 
-Never edit this plugin file directly to save personal model preferences; run `/setup-pstack` or edit `~/.gemini/config/pstack-models.md` instead.
+Never edit this plugin file directly to save personal model preferences; run `/setup-pstack` or edit `~/.gemini/config/rules/pstack-models.md` instead.
 
 ## Default role lines
 
@@ -21,7 +21,7 @@ Format: `<role>: <model-slug>[, <model-slug>...]`. `inherit-parent` and `auto` r
 ```
 # pstack default model configuration (pure Antigravity baseline).
 # Run /setup-pstack to detect your entitled models (`swarm{action:"models", all:true}` / `agy models`)
-# and write personalized multi-vendor lines to ~/.gemini/config/pstack-models.md.
+# and write personalized multi-vendor lines to ~/.gemini/config/rules/pstack-models.md.
 # defaults: 3
 # budget: large (xhigh)
 design and plan (architect, multi-phase-plan): inherit-parent

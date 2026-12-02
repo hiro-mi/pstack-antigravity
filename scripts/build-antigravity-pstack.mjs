@@ -30,7 +30,7 @@ function parseArgs(argv) {
     check: false,
     extraOverlay: null,
     outDir: join(ROOT, "pstack"),
-    defaultCodeSeat: "your configured role model in `~/.gemini/config/pstack-models.md`",
+    defaultCodeSeat: "your configured role model in `~/.gemini/config/rules/pstack-models.md`",
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -172,7 +172,7 @@ function applyMechanicalRewrites(relPath, text) {
 
   // 2. Exact 1:1 tool, path, and config file rewrites.
   out = out.replace(/`AskQuestion`|\bAskQuestion\b/g, "`ask_question`");
-  out = out.replace(/~\/\.cursor\/rules\/pstack-models\.mdc/g, "~/.gemini/config/pstack-models.md");
+  out = out.replace(/~\/\.cursor\/rules\/pstack-models\.mdc/g, "~/.gemini/config/rules/pstack-models.md");
   out = out.replace(/`pstack-models\.mdc`/g, "`pstack-models.md`");
   out = out.replace(/~\/\.cursor\/skills\//g, "~/.gemini/config/skills/");
   out = out.replace(/\.cursor\/skills\//g, ".agents/skills/");
@@ -244,7 +244,7 @@ function applyMechanicalRewrites(relPath, text) {
         "agy plugin list",
         "```",
         "",
-        "Antigravity does not prefix plugin commands, so each command in this guide keeps its plain name (such as `/setup-pstack` and `/poteto-mode`, with `/swarm` renamed to `/pstack-swarm`). `/setup-pstack` writes your model choices to `~/.gemini/config/pstack-models.md` outside the plugin folder so updates preserve your settings. The [Antigravity adapter](../harness/antigravity.md) covers every Cursor-to-Antigravity mapping.",
+        "Antigravity does not prefix plugin commands, so each command in this guide keeps its plain name (such as `/setup-pstack` and `/poteto-mode`, with `/swarm` renamed to `/pstack-swarm`). `/setup-pstack` writes your model choices to `~/.gemini/config/rules/pstack-models.md` outside the plugin folder so updates preserve your settings. The [Antigravity adapter](../harness/antigravity.md) covers every Cursor-to-Antigravity mapping.",
       ].join("\n"),
     );
   }

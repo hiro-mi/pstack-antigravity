@@ -8,12 +8,12 @@
 
 - **Pure Antigravity baseline:** Requires only Antigravity (`agy`). Multi-agent workflows and multi-vendor panels run natively through Antigravity's built-in `swarm` tool and `invoke_subagent` — no external CLI wrappers or hardcoded home paths.
 - **No `/swarm` command collision:** Renames upstream `/swarm` to `/pstack-swarm` so it does not collide with Antigravity's built-in `/swarm`.
-- **Update-safe model config (drop-in override):** `/setup-pstack` detects models entitled in your account (`swarm{action:"models", all:true}` / `agy models`) and writes your preferences to `~/.gemini/config/pstack-models.md`, outside the plugin directory. Reinstalling or updating `pstack` preserves your choices.
+- **Update-safe model config (drop-in override):** `/setup-pstack` detects models entitled in your account (`swarm{action:"models", all:true}` / `agy models`) and writes your preferences to `~/.gemini/config/rules/pstack-models.md` (`trigger: always_on`), outside the plugin directory. Reinstalling or updating `pstack` preserves your choices.
 - **Reproducible upstream sync:** `upstream/pstack/` stays unmodified on the `upstream` vendor branch, while `overlay/` holds only 8 Antigravity-specific files. `scripts/build-antigravity-pstack.mjs` deterministically builds `pstack/` and fails if an upstream release adds an unmapped Cursor tool name or dangling link.
 
 ## Install & Update
 
-Run the same single command for both first-time installation and updating to a newer release (your `~/.gemini/config/pstack-models.md` model preferences live outside the plugin folder and stay intact):
+Run the same single command for both first-time installation and updating to a newer release (your `~/.gemini/config/rules/pstack-models.md` model preferences live outside the plugin folder and stay intact):
 
 ```bash
 agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
@@ -42,7 +42,7 @@ git -C ~/pstack-antigravity pull --ff-only
 
 ## Quick start
 
-1. Run `/setup-pstack` in Antigravity to detect your available models and write `~/.gemini/config/pstack-models.md`.
+1. Run `/setup-pstack` in Antigravity to detect your available models and write `~/.gemini/config/rules/pstack-models.md`.
 2. Start any non-trivial task with `/poteto-mode`.
 3. See [`pstack/docs/harness/antigravity.md`](./pstack/docs/harness/antigravity.md) for the complete Cursor-to-Antigravity mapping and [`pstack/docs/guide/README.md`](./pstack/docs/guide/README.md) for the walkthrough guide.
 

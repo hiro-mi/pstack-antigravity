@@ -1,11 +1,11 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available Antigravity models and writes your user drop-in override file at ~/.gemini/config/pstack-models.md. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: Configure which models pstack uses per role and at what reasoning budget. Detects your available Antigravity models and writes your user drop-in override file at ~/.gemini/config/rules/pstack-models.md. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
 # Setup pstack
 
-Write `~/.gemini/config/pstack-models.md`, a user-owned drop-in override file outside the plugin directory that overrides the plugin's default role lines in `rules/pstack-models.md`. Keeping user choices outside `~/.gemini/config/plugins/pstack/` prevents plugin reinstalls or `git pull` updates from overwriting your configuration.
+Write `~/.gemini/config/rules/pstack-models.md`, a user-owned drop-in override rule outside the plugin directory that overrides the plugin's default role lines in `rules/pstack-models.md`. Keeping user choices in `~/.gemini/config/rules/` (outside `~/.gemini/config/plugins/pstack/`) keeps them readable under Antigravity's protection boundary and prevents plugin reinstalls or `git pull` updates from overwriting your configuration.
 
 ## Steps
 
@@ -19,7 +19,7 @@ Never write a real slug you have not confirmed is available. The aliases `inheri
 
 ### 2. Load current state and propose defaults
 
-Check whether `~/.gemini/config/pstack-models.md` already exists.
+Check whether `~/.gemini/config/rules/pstack-models.md` already exists.
 
 - **If it exists:** Read its `# budget` line and role lines as the current choices. Drop retired role names not listed in step 5 (such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`), and migrate any `swarm workers` line to `pstack-swarm workers`. Note any dropped or migrated lines.
 - **If it does not exist:** Build initial proposals from the detected models in step 1:
@@ -31,7 +31,7 @@ Check whether `~/.gemini/config/pstack-models.md` already exists.
 
 ### 3. Budget, map, and confirm
 
-**(a) Ask for a budget.** Use `ask_question` with these exact options, naming the current budget if `~/.gemini/config/pstack-models.md` already records one (or noting that `large` matches the skill defaults):
+**(a) Ask for a budget.** Use `ask_question` with these exact options, naming the current budget if `~/.gemini/config/rules/pstack-models.md` already records one (or noting that `large` matches the skill defaults):
 
 - `large — xhigh reasoning`
 - `medium — high reasoning`
@@ -47,13 +47,17 @@ Every real slug written must appear in the step 1 detected set and sit at `xhigh
 
 ### 5. Write the user override file
 
-Write `~/.gemini/config/pstack-models.md` (creating `~/.gemini/config/` if needed). Overwrite the entire file so re-runs are idempotent. Do not modify `<pstack>/rules/pstack-models.md`.
+Write `~/.gemini/config/rules/pstack-models.md` (creating `~/.gemini/config/rules/` if needed) with `trigger: always_on` frontmatter so Antigravity loads it automatically as a user rule. Overwrite the entire file so re-runs are idempotent. Do not modify `<pstack>/rules/pstack-models.md`.
 
 Shape:
 
 ```markdown
+---
+description: User-owned pstack per-role model overrides (Antigravity)
+trigger: always_on
+---
 # pstack user model overrides (Antigravity)
-# Lives outside ~/.gemini/config/plugins/pstack/ so plugin updates keep your choices.
+# Lives in ~/.gemini/config/rules/ (outside ~/.gemini/config/plugins/pstack/) so plugin updates keep your choices.
 # Delete a line to fall back to the plugin default in rules/pstack-models.md.
 # `inherit-parent` or `auto`: runs on the parent session model (omit `model` on `swarm`).
 # defaults: 3
@@ -72,7 +76,7 @@ arena cross-judge pool: <slug-1>, <slug-2>
 
 ### 6. Confirm
 
-Tell the user that `~/.gemini/config/pstack-models.md` was written and applies on the next pstack skill invocation or new session. Re-running `/setup-pstack` updates it.
+Tell the user that `~/.gemini/config/rules/pstack-models.md` was written and applies on the next pstack skill invocation or new session. Re-running `/setup-pstack` updates it.
 
 ### 7. Offer a verification skill (optional)
 

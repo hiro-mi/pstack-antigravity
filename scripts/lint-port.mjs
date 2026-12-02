@@ -30,6 +30,7 @@ const LEFTOVER_CURSOR_PATTERNS = [
   { label: "unreplaced ~/.cursor/plugins/", re: /~\/\.cursor\/plugins\// },
   { label: "unreplaced .cursor/worktrees/", re: /\.cursor\/worktrees\// },
   { label: "unreplaced pstack-models.mdc", re: /pstack-models\.mdc/ },
+  { label: "blocked user model path ~/.gemini/config/pstack-models.md", re: /~\/\.gemini\/config\/pstack-models\.md/ },
   { label: "leftover Claude Code install guidance", re: /\bClaude Code\b/ },
 ];
 
@@ -177,8 +178,21 @@ if (!existsSync(rulePath)) {
   if (!/^---\n[\s\S]*?trigger:\s*model_decision[\s\S]*?\n---/.test(rule)) {
     fail("pstack/rules/pstack-models.md must declare trigger: model_decision frontmatter");
   }
-  if (!rule.includes("~/.gemini/config/pstack-models.md")) {
-    fail("pstack/rules/pstack-models.md must reference drop-in override ~/.gemini/config/pstack-models.md");
+  if (!rule.includes("~/.gemini/config/rules/pstack-models.md")) {
+    fail("pstack/rules/pstack-models.md must reference drop-in override ~/.gemini/config/rules/pstack-models.md");
+  }
+}
+
+const setupSkillPath = join(PLUGIN, "skills", "setup-pstack", "SKILL.md");
+if (!existsSync(setupSkillPath)) {
+  fail("missing pstack/skills/setup-pstack/SKILL.md");
+} else {
+  const setupSkill = readFileSync(setupSkillPath, "utf8");
+  if (!setupSkill.includes("~/.gemini/config/rules/pstack-models.md")) {
+    fail("pstack/skills/setup-pstack/SKILL.md must write drop-in override to ~/.gemini/config/rules/pstack-models.md");
+  }
+  if (!setupSkill.includes("trigger: always_on")) {
+    fail("pstack/skills/setup-pstack/SKILL.md must include trigger: always_on frontmatter in the override template");
   }
 }
 

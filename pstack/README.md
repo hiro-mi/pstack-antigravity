@@ -19,7 +19,7 @@ This port requires **only Antigravity (`agy`)** — no external CLI wrappers, no
 
 ## Install & Update
 
-Run the same command to install or update to the latest release (personal model settings in `~/.gemini/config/pstack-models.md` are preserved):
+Run the same command to install or update to the latest release (personal model settings in `~/.gemini/config/rules/pstack-models.md` are preserved):
 
 ```bash
 agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
@@ -40,7 +40,7 @@ agy plugin validate https://github.com/paul-0320/pstack-antigravity/tree/main/ps
 
 ### Model configuration (drop-in override)
 
-`/setup-pstack` writes your personal role-to-model choices to `~/.gemini/config/pstack-models.md`, outside the plugin directory. Reinstalling or updating `pstack` never overwrites your model configuration. Without that file, every role falls back safely to `inherit-parent` / `auto` in [`rules/pstack-models.md`](./rules/pstack-models.md).
+`/setup-pstack` writes your personal role-to-model choices to `~/.gemini/config/rules/pstack-models.md` (with `trigger: always_on`), outside the plugin directory. Reinstalling or updating `pstack` never overwrites your model configuration. Without that file, every role falls back safely to `inherit-parent` / `auto` in [`rules/pstack-models.md`](./rules/pstack-models.md).
 
 ## License
 
