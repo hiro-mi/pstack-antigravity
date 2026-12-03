@@ -220,19 +220,6 @@ if (!existsSync(reflectPath)) {
   }
 }
 
-const shippingPath = join(PLUGIN, "skills", "poteto-mode", "playbooks", "shipping.md");
-if (!existsSync(shippingPath)) {
-  fail("missing pstack/skills/poteto-mode/playbooks/shipping.md");
-} else {
-  const shipping = readFileSync(shippingPath, "utf8");
-  if (shipping.includes("gh pr merge <pr> --squash")) {
-    fail("pstack/skills/poteto-mode/playbooks/shipping.md must not hardcode `gh pr merge <pr> --squash`");
-  }
-  if (!shipping.includes("--match-head-commit")) {
-    fail("pstack/skills/poteto-mode/playbooks/shipping.md must require `--match-head-commit` for `gh pr merge`");
-  }
-}
-
 const babysitPath = join(PLUGIN, "skills", "poteto-mode", "playbooks", "babysit.md");
 if (!existsSync(babysitPath)) {
   fail("missing pstack/skills/poteto-mode/playbooks/babysit.md");

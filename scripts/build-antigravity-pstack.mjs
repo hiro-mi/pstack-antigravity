@@ -278,14 +278,7 @@ function replaceExact(relPath, text, target, replacement) {
 function applyUpstreamPatches(relPath, text) {
   let out = text;
 
-  if (relPath === "skills/poteto-mode/playbooks/shipping.md") {
-    out = replaceExact(
-      relPath,
-      out,
-      "Always merge the run's lowest unmerged PR, with `origin pr merge <pr>` or `gh pr merge <pr> --squash`.",
-      "Always merge the run's lowest unmerged PR, with `origin pr merge <pr>`, a repository-specific merge command, or `gh pr merge <pr> <method-flag> --match-head-commit <verified-sha>`. Do not hardcode `--squash`. Pick the merge method (`--merge`, `--squash`, or `--rebase`) from the repository's merge settings, documented convention, and recent trunk history (`git log --first-parent`), and always pass `--match-head-commit <verified-sha>` with `gh pr merge` so an unverified commit cannot land by mistake.",
-    );
-  } else if (relPath === "skills/poteto-mode/playbooks/babysit.md") {
+  if (relPath === "skills/poteto-mode/playbooks/babysit.md") {
     out = replaceExact(
       relPath,
       out,

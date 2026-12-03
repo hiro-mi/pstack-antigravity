@@ -24,7 +24,6 @@
   - 本家の PR 監視・トリアージ（`babysit` / `watch-pr`）は Cursor Bugbot 前提ですが、このフォークでは **Codex（`chatgpt-codex-connector` や `Codex Review` チェック）を含むすべての自動レビューボット**（Copilot、CodeRabbit、Gemini Code Assist、その他 `[bot]` / GraphQL `Bot` アカウント）を検出・対応対象に拡張しています。
   - PR を引き渡し可・マージ可と判断する前に、全自動レビューボットの未解決インラインコメント（`pulls/<pr>/comments` および GraphQL `reviewThreads`）を根拠付きで判定・返信し、未対応スレッド 0 件を確認します。
 - **その他の実運用向けカスタム**
-  - **マージ方式の柔軟化と安全性強化（`shipping`）**: `--squash` 固定を廃止し、対象リポジトリの設定・履歴に合ったマージ方式を選んだうえで、検証済みコミット以外がマージされないよう `gh pr merge` に `--match-head-commit` を必須化しています。
   - **モデル設定ファイルの安全な配置先**: Antigravity のファイル保護境界で読めない旧パスを避け、`/setup-pstack` の出力先を `~/.gemini/config/rules/pstack-models.md`（`trigger: always_on`）に修正しています。
   - **`/reflect` の反映先を 3 層に整理**: インストール済みプラグイン（`~/.gemini/config/plugins/pstack/`）の直接編集やスキル丸ごとコピーによる更新遮断を禁止し、①対象リポジトリのテスト・lint または `AGENTS.md` / `.agents/rules/`、②プラグインリポ/フォーク宛て PR 提案、③マシン・ユーザー固有の最小設定、の 3 層へ振り分けます。
 
