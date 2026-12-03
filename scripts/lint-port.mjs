@@ -182,6 +182,16 @@ if (!existsSync(rulePath)) {
   if (!rule.includes("create_workspace") || !rule.includes("create_agent") || !rule.includes("respond_to_permission")) {
     fail("pstack/rules/pstack-models.md must document Paseo MCP child-agent priority and remote serverId permission constraint");
   }
+  if (
+    !rule.includes("<provider>/<model>[@<effort>]") ||
+    !rule.includes("list_profiles") ||
+    !rule.includes("list_providers") ||
+    !rule.includes("list_models") ||
+    !rule.includes("inspect_provider") ||
+    !rule.includes("non-Paseo fallback")
+  ) {
+    fail("pstack/rules/pstack-models.md must document Paseo MCP provider/model[@effort] targets, profile/capability discovery, and non-Paseo fallback");
+  }
 }
 
 const adapterPath = join(ROOT, ADAPTER_REL);
@@ -191,6 +201,15 @@ if (!existsSync(adapterPath)) {
   const adapter = readFileSync(adapterPath, "utf8");
   if (!adapter.includes("create_workspace") || !adapter.includes("create_agent") || !adapter.includes("respond_to_permission")) {
     fail(`${ADAPTER_REL} must document Paseo MCP child-agent priority and remote serverId permission constraint`);
+  }
+  if (
+    !adapter.includes("<provider>/<model>[@<effort>]") ||
+    !adapter.includes("list_profiles") ||
+    !adapter.includes("list_providers") ||
+    !adapter.includes("list_models") ||
+    !adapter.includes("non-Paseo fallback")
+  ) {
+    fail(`${ADAPTER_REL} must document Paseo MCP provider/model[@effort] resolution and non-Paseo fallback`);
   }
   if (!adapter.includes("pulls/<pr>/comments")) {
     fail(`${ADAPTER_REL} must instruct checking all automated review bots via pulls/<pr>/comments`);
@@ -263,6 +282,14 @@ if (!existsSync(setupSkillPath)) {
   }
   if (!setupSkill.includes("trigger: always_on")) {
     fail("pstack/skills/setup-pstack/SKILL.md must include trigger: always_on frontmatter in the override template");
+  }
+  if (
+    !setupSkill.includes("list_profiles") ||
+    !setupSkill.includes("list_providers") ||
+    !setupSkill.includes("list_models") ||
+    !setupSkill.includes("<provider>/<model>[@<effort>]")
+  ) {
+    fail("pstack/skills/setup-pstack/SKILL.md must support Paseo MCP provider/profile discovery and <provider>/<model>[@<effort>] targets");
   }
 }
 
