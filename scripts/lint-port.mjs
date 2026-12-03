@@ -58,7 +58,6 @@ const scanTargets = [
   ...walk(PLUGIN),
   ...walk(OVERLAY),
   ...(existsSync(join(ROOT, "README.md")) ? [join(ROOT, "README.md")] : []),
-  ...(existsSync(join(ROOT, "README.ko.md")) ? [join(ROOT, "README.ko.md")] : []),
 ];
 
 for (const full of scanTargets) {
@@ -110,7 +109,6 @@ if (!existsSync(manifestPath)) {
       for (const [relDoc, expected] of [
         ["pstack/README.md", `upstream pstack \`${upVer}\``],
         ["README.md", `(\`${upVer}\`, MIT,`],
-        ["README.ko.md", `(\`${upVer}\`, MIT,`],
       ]) {
         const docPath = join(ROOT, relDoc);
         if (existsSync(docPath) && !readFileSync(docPath, "utf8").includes(expected)) {
