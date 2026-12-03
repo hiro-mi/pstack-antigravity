@@ -43,6 +43,16 @@ arena cross-judge pool: auto
 
 ## Running workers in Antigravity
 
+### Paseo-managed sessions (preferred when Paseo MCP is available)
+
+When Paseo MCP tools (`create_workspace`, `create_agent`, `send_agent_prompt`, `list_profiles`, etc.) are available in the current session, prefer launching child agents through Paseo MCP over Antigravity's built-in `swarm` or `invoke_subagent`. That keeps worker progress, transcripts, and cancellation directly accessible in the Paseo UI.
+
+- **Workspace isolation:** For code-writing or parallel workers, create a worktree workspace first with `create_workspace` (`isolation: "worktree"`) and pass its `workspaceId` to `create_agent`. For read-only reviewers or verifiers that share the current checkout, omit `workspaceId` on the calling daemon (or pass the target `workspaceId`) and explicitly instruct them not to edit files.
+- **Provider, model, and profile discovery:** Check `list_profiles` first when profiles are configured, or use `list_providers`, `list_models`, and `inspect_provider` instead of guessing `provider/model` or `settings.modeId`. Include `<pstack>/skills/poteto-mode/worker.md`, `<pstack>/skills/poteto-mode/SKILL.md`, and `<pstack>/docs/harness/antigravity.md` at the top of `initialPrompt`.
+- **Waiting and lifecycle:** `create_agent` defaults `notifyOnFinish` to `true`; stop calling tools and wait for the completion notification instead of polling. Use `send_agent_prompt` for follow-ups, and land or capture a child's changes before calling `archive_agent`, `kill_agent`, or `archive_workspace`.
+- **Remote-host permission constraint (`serverId`):** `list_pending_permissions` and `respond_to_permission` operate only on the calling daemon, so a parent agent cannot approve permission prompts raised by a child running on a remote `serverId`. For routine work on a remote host that touches paths or tools outside the workspace, confirm the scope with the operator up front and launch the child with an appropriate `settings.modeId` (verified via `inspect_provider`) so it does not stall on an unapprovable prompt.
+- **Fallback:** When Paseo MCP is not available in the session — or for Antigravity-only helper types such as `browser` or `image-generator` that have no Paseo equivalent — fall back to Antigravity's built-in `swarm` and `invoke_subagent` below.
+
 ### Built-in `swarm` (model-pinned workers, isolated workspaces, and panels)
 
 Use Antigravity's built-in `swarm` tool whenever a role needs a specific model slug, parallel fan-out (`/pstack-swarm`, `/arena`, `/interrogate`), or an isolated workspace. Built-in `swarm` workers do not automatically load `agents/poteto-agent.md`, so include the plugin's `poteto-mode` file paths in the first line of the brief:

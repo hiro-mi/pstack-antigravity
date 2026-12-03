@@ -58,6 +58,7 @@ export interface OpenPullRequest {
 }
 export interface ReviewComment {
   readonly authorLogin: string | null;
+  readonly authorType?: string | null;
   readonly body: string;
   readonly path: string | null;
   readonly line: number | null;
@@ -66,6 +67,7 @@ export interface ReviewComment {
 export interface ReviewThread {
   readonly id: string;
   readonly firstComment: ReviewComment | null;
+  readonly isReviewBot: boolean;
   readonly isBugbot: boolean;
   readonly bugbotReviewPasses: number;
 }

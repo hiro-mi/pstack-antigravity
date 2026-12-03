@@ -5,8 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   ChecksUnavailable,
+  REVIEW_THREADS_QUERY,
   WatcherQueryError,
   buildReviewThreads,
+  isReviewBot,
   mapRollupNode,
   orderStack,
   parseFastCheck,
@@ -291,8 +293,152 @@ it("annotates Bugbot threads with distinct review-pass counts", () => {
   };
   const threads = buildReviewThreads(parseReviewThreadPage(response).threads);
   expect(threads).toHaveLength(2);
+  expect(threads.map((thread) => thread.isReviewBot)).toEqual([true, true]);
   expect(threads.map((thread) => thread.isBugbot)).toEqual([true, true]);
   expect(threads.map((thread) => thread.bugbotReviewPasses)).toEqual([3, 3]);
+});
+
+describe("automated review bot detection", () => {
+  it("queries author __typename so GraphQL Bot actors are identified", () => {
+    expect(REVIEW_THREADS_QUERY).toContain("author { __typename login }");
+  });
+
+  it("detects GraphQL Bot actors, [bot] logins, and known review bots while excluding humans", () => {
+    const response = {
+      data: {
+        repository: {
+          pullRequest: {
+            reviewThreads: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [
+                {
+                  id: "codex-graphql",
+                  isResolved: false,
+                  comments: {
+                    nodes: [
+                      {
+                        body: "P1: Guard against null input",
+                        createdAt: "now",
+                        path: "src/app.ts",
+                        line: 12,
+                        author: {
+                          __typename: "Bot",
+                          login: "chatgpt-codex-connector",
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  id: "rest-bot-login",
+                  isResolved: false,
+                  comments: {
+                    nodes: [
+                      {
+                        body: "Avoid silent catch",
+                        createdAt: "now",
+                        path: "src/app.ts",
+                        line: 20,
+                        author: { login: "custom-reviewer[bot]" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  id: "known-login-without-typename",
+                  isResolved: false,
+                  comments: {
+                    nodes: [
+                      {
+                        body: "Consider checking bounds",
+                        createdAt: "now",
+                        path: "src/app.ts",
+                        line: 25,
+                        author: { login: "copilot-pull-request-reviewer" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  id: "human",
+                  isResolved: false,
+                  comments: {
+                    nodes: [
+                      {
+                        body: "Can we rename this helper?",
+                        createdAt: "now",
+                        path: "src/app.ts",
+                        line: 30,
+                        author: { __typename: "User", login: "alice" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  id: "deleted-author",
+                  isResolved: false,
+                  comments: {
+                    nodes: [
+                      {
+                        body: "Historical note",
+                        createdAt: "now",
+                        path: "src/app.ts",
+                        line: 35,
+                        author: null,
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    const threads = buildReviewThreads(parseReviewThreadPage(response).threads);
+    expect(
+      threads.map((thread) => [thread.id, thread.isReviewBot, thread.isBugbot])
+    ).toEqual([
+      ["codex-graphql", true, false],
+      ["rest-bot-login", true, false],
+      ["known-login-without-typename", true, false],
+      ["human", false, false],
+      ["deleted-author", false, false],
+    ]);
+    expect(isReviewBot(null)).toBe(false);
+  });
+
+  it("rejects non-string author.__typename fail closed", () => {
+    const bad = {
+      data: {
+        repository: {
+          pullRequest: {
+            reviewThreads: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [
+                {
+                  id: "bad-typename",
+                  isResolved: false,
+                  comments: {
+                    nodes: [
+                      {
+                        body: "Note",
+                        createdAt: "now",
+                        path: "a.ts",
+                        line: 1,
+                        author: { __typename: 123, login: "bot" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    expect(() => parseReviewThreadPage(bad)).toThrow(WatcherQueryError);
+  });
 });
 
 describe("review thread pagination", () => {

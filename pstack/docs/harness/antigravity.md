@@ -8,7 +8,7 @@ This plugin is an unofficial Antigravity port of [upstream pstack](https://githu
 
 | Upstream Cursor | Antigravity |
 | --- | --- |
-| `Task` | Use Antigravity's built-in `swarm` tool (`swarm{action:"add", name, model, workspace:"share"\|"branch"\|"inherit", brief}`) for isolated parallel workers and model-pinned seats, or `invoke_subagent` (`poteto-agent`, `comment-sicko`, `research`, `browser`, `image-generator`) for helper delegates. |
+| `Task` | When Paseo MCP (`create_workspace`, `create_agent`) is available in the session, prefer Paseo MCP child agents so progress and cancellation remain visible in the Paseo UI (see `<pstack>/rules/pstack-models.md`). Otherwise fall back to Antigravity's built-in `swarm` tool (`swarm{action:"add", name, model, workspace:"share"\|"branch"\|"inherit", brief}`) for isolated parallel workers and model-pinned seats, or `invoke_subagent` (`poteto-agent`, `comment-sicko`, `research`, `browser`, `image-generator`) for helper delegates. |
 | `AskQuestion` | `ask_question`. Set `is_multi_select: true` where multiple choices are allowed. In headless `agy -p` runs, ask in plain text. |
 | Open a todolist, or copy steps into the todolist tool (`todolist`) | Use `update_steps` when available, or write a task-list markdown artifact in the conversation's artifact directory (`~/.gemini/antigravity/brain/<conversation-id>/`) or `scratch/` with `write_file` and update it with `edit_file`. |
 | Run another pstack skill (`/name` or "the **name** skill") | `read_file` `<pstack>/skills/<name>/SKILL.md` and follow it. Antigravity does not prefix plugin commands, so tell the user `/<name>`. Note that upstream `/swarm` is renamed to `/pstack-swarm` (`skills/pstack-swarm/SKILL.md`) to avoid colliding with Antigravity's built-in `/swarm`. |
@@ -17,6 +17,8 @@ This plugin is an unofficial Antigravity port of [upstream pstack](https://githu
 | `/loop` | `schedule` tool (`DurationSeconds` for a one-shot timer or `CronExpression` for a recurring cron, never both). For a recurring background job that starts a fresh conversation each run, use Antigravity's built-in `automation` skill. |
 
 ## Subagent fields
+
+When Paseo MCP is available in the session, prefer `create_workspace` + `create_agent` (see `<pstack>/rules/pstack-models.md`) over built-in `swarm` / `invoke_subagent` so child agents stay inspectable and cancellable in the Paseo UI. Because `list_pending_permissions` and `respond_to_permission` apply only to the calling daemon and cannot approve prompts on a remote `serverId`, confirm scope with the operator before launching remote-host work that accesses paths or tools outside the workspace and pick an appropriate `settings.modeId` via `inspect_provider`. When Paseo MCP is unavailable (or for Antigravity-only helpers like `browser` / `image-generator`), use the Antigravity built-in mappings below.
 
 | Upstream Cursor | Antigravity |
 | --- | --- |
@@ -28,10 +30,10 @@ This plugin is an unofficial Antigravity port of [upstream pstack](https://githu
 | `environment: "cloud"` | An isolated workspace: `swarm` or `invoke_subagent` with `workspace:"branch"` (a full clone including uncommitted changes). Name the branch or commit the worker should check out. |
 | `environment: "local"` | `workspace:"inherit"`. |
 | `cloud_base_branch: <b>` | Instruct the worker in its brief to check out `<b>` first. |
-| `run_in_background: true` | Omit. Both built-in `swarm` workers and `invoke_subagent` run in the background by default; stop calling tools and wait for completion notifications. |
-| `resume` | Spawn a fresh worker with the prior result pasted into its brief. To continue a live worker, use `send_message` (subagent) or `post_message` (swarm). |
+| `run_in_background: true` | Omit. Paseo MCP `create_agent` (`notifyOnFinish: true` by default), built-in `swarm` workers, and `invoke_subagent` all run asynchronously; stop calling tools and wait for completion notifications. |
+| `resume` | Spawn a fresh worker with the prior result pasted into its brief. To continue a live worker, use `send_agent_prompt` (Paseo MCP), `send_message` (subagent), or `post_message` (swarm). |
 | `file_attachments` | List the file paths in the brief. For the `browser` subagent, stage files under `<artifact-dir>/browser_sandbox/references/`. |
-| Project worker (Cursor Projects) | A built-in `swarm` worker. |
+| Project worker (Cursor Projects) | A Paseo MCP child agent (`create_workspace` + `create_agent`) when Paseo MCP is available, otherwise a built-in `swarm` worker. |
 
 ## Models
 
@@ -63,7 +65,7 @@ Antigravity has no Cursor Automations webhooks, Bugbot service, Cursor cloud age
 | Upstream Cursor | Antigravity |
 | --- | --- |
 | Cursor Automations: routines, `update_state` routine calls, `api2.cursor.sh/automations` webhooks, routine wakes, `SendToUser` secret requests | Not supported. Use the built-in `automation` skill for recurring background jobs, or the `schedule` tool for an in-conversation wake. |
-| Bugbot | Treat existing Bugbot PR comments as ordinary GitHub review threads via `gh`. Skip any step that starts, waits for, or configures Bugbot when the PR has no Bugbot check or comment. |
+| Bugbot | Treat PR comments from Bugbot and all other automated review bots (such as Codex, Copilot, or CodeRabbit) as ordinary GitHub review threads via `gh` (`pulls/<pr>/comments` and GraphQL `reviewThreads`). Inspect, judge with evidence, and reply to every unresolved automated review bot root thread before declaring a PR merge-ready or handing it off, leaving 0 unaddressed threads. Skip only steps that start, wait for, or configure Cursor's Bugbot service itself when the PR has no Bugbot check. |
 | Cursor cloud agents | Use an isolated `workspace:"branch"` worker. Skip steps that require the Cursor cloud dashboard itself. |
 | `cursor-team-kit` `/deslop` | Use the **unslop** skill for prose plus `/no-comments` (`invoke_subagent(TypeName: "comment-sicko")`) for comments. |
 | `cursor-team-kit` `control-ui` | Use `invoke_subagent(TypeName: "browser", Model: "flash")` to drive the app in a browser and record evidence. |

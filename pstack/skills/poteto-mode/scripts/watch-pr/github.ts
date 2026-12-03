@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import type * as T from "./types.ts";
 import { nonEmpty, parsePrNumber } from "./types.ts";
 export const REVIEW_THREADS_QUERY =
-  "\nquery ReviewThreads($owner: String!, $repo: String!, $pr: Int!, $after: String) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      reviewThreads(first: 100, after: $after) {\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        nodes {\n          id\n          isResolved\n          comments(first: 10) {\n            nodes {\n              body\n              createdAt\n              path\n              line\n              author { login }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
+  "\nquery ReviewThreads($owner: String!, $repo: String!, $pr: Int!, $after: String) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      reviewThreads(first: 100, after: $after) {\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        nodes {\n          id\n          isResolved\n          comments(first: 10) {\n            nodes {\n              body\n              createdAt\n              path\n              line\n              author { __typename login }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 export const PR_COMMIT_STATUS_QUERY =
   "\nquery PrCommitStatuses($owner: String!, $repo: String!, $pr: Int!) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      commits(last: 50) {\n        nodes {\n          commit {\n            oid\n            statusCheckRollup {\n              state\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 export const PR_CHECK_ROLLUP_QUERY =
@@ -315,6 +315,13 @@ function parseComment(value: unknown): T.ReviewComment {
       author === null
         ? null
         : optionalString(author.login, "review comment.author.login"),
+    authorType:
+      author === null || author.__typename === undefined
+        ? null
+        : optionalString(
+            author.__typename,
+            "review comment.author.__typename"
+          ),
     body: string(object.body, "review comment.body"),
     path: optionalString(object.path, "review comment.path"),
     line:
@@ -326,6 +333,20 @@ function parseComment(value: unknown): T.ReviewComment {
     createdAt: string(object.createdAt, "review comment.createdAt"),
   };
 }
+const KNOWN_REVIEW_BOT_LOGINS = new Set([
+  "chatgpt-codex-connector",
+  "coderabbitai",
+  "copilot-pull-request-reviewer",
+  "gemini-code-assist",
+  "greptile-apps",
+  "sourcery-ai",
+  "qodo-merge-pro",
+  "codiumai-pr-agent",
+  "cubic-dev-ai",
+  "ellipsis-dev",
+  "korbit-ai",
+  "bito-code-review",
+]);
 function isBugbot(comment: T.ReviewComment | null): boolean {
   if (comment === null) return false;
   const author = (comment.authorLogin ?? "").toLowerCase();
@@ -341,6 +362,15 @@ function isBugbot(comment: T.ReviewComment | null): boolean {
         "severity",
       ].some((token) => body.includes(token)))
   );
+}
+export function isReviewBot(comment: T.ReviewComment | null): boolean {
+  if (comment === null) return false;
+  if (isBugbot(comment)) return true;
+  const authorType = (comment.authorType ?? "").toLowerCase();
+  if (authorType === "bot") return true;
+  const author = (comment.authorLogin ?? "").toLowerCase();
+  if (author.endsWith("[bot]")) return true;
+  return authorType !== "user" && KNOWN_REVIEW_BOT_LOGINS.has(author);
 }
 function passKey(comment: T.ReviewComment | null): string | null {
   if (comment === null) return null;
@@ -400,6 +430,7 @@ export function buildReviewThreads(
     .map(({ id, firstComment }) => ({
       id,
       firstComment,
+      isReviewBot: isReviewBot(firstComment),
       isBugbot: isBugbot(firstComment),
       bugbotReviewPasses: passes,
     }));
