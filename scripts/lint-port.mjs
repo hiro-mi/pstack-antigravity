@@ -197,6 +197,29 @@ if (!existsSync(adapterPath)) {
   if (!adapter.includes("pulls/<pr>/comments")) {
     fail(`${ADAPTER_REL} must instruct checking all automated review bots via pulls/<pr>/comments`);
   }
+  if (!adapter.includes("plugins/cache/") || !adapter.includes(".agents/rules/")) {
+    fail(`${ADAPTER_REL} must document /reflect destination routing away from plugins/cache/ into repo rules/tests or plugin PRs`);
+  }
+}
+
+const reflectPath = join(PLUGIN, "skills", "reflect", "SKILL.md");
+if (!existsSync(reflectPath)) {
+  fail("missing pstack/skills/reflect/SKILL.md");
+} else {
+  const reflect = readFileSync(reflectPath, "utf8");
+  if (reflect.includes("plugins/cache/")) {
+    fail("pstack/skills/reflect/SKILL.md must not reference Cursor/Claude plugins/cache/");
+  }
+  if (reflect.includes("copy the skill folder")) {
+    fail("pstack/skills/reflect/SKILL.md must not instruct copying bundled skill folders wholesale");
+  }
+  if (
+    !reflect.includes("~/.gemini/config/plugins/pstack/") ||
+    !reflect.includes("AGENTS.md") ||
+    !reflect.includes(".agents/rules/")
+  ) {
+    fail("pstack/skills/reflect/SKILL.md must document 3-layer routing (repo tests/AGENTS.md/.agents/rules/, plugin PR proposal, minimal user config)");
+  }
 }
 
 const shippingPath = join(PLUGIN, "skills", "poteto-mode", "playbooks", "shipping.md");
