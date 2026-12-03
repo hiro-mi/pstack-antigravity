@@ -1,93 +1,118 @@
 # pstack-antigravity
 
-**English** | [한국어](./README.ko.md)
+> 本家 [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`0.15.50`, MIT, [Lauren Tan / poteto](https://x.com/poteto)) の非公式 Google Antigravity 移植版 [paul-0320/pstack-antigravity](https://github.com/paul-0320/pstack-antigravity) をフォークし、**Paseo ユーザー・Codex ユーザー向けの実運用カスタム**を追加したリポジトリです。
 
-> **Unofficial Antigravity port** of [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`0.15.50`, MIT, [Lauren Tan / poteto](https://x.com/poteto)). Upstream `pstack` supports Cursor and Claude Code, not Google Antigravity (`agy`). This repository builds and verifies a clean, relocatable Antigravity plugin from upstream sources.
+## 大元・フォーク元との関係
 
-## Highlights
+このリポジトリは 3 層の関係で成り立っています。
 
-- **Pure Antigravity baseline:** Requires only Antigravity (`agy`). Multi-agent workflows and multi-vendor panels run natively through Antigravity's built-in `swarm` tool and `invoke_subagent` — no external CLI wrappers or hardcoded home paths.
-- **No `/swarm` command collision:** Renames upstream `/swarm` to `/pstack-swarm` so it does not collide with Antigravity's built-in `/swarm`.
-- **Update-safe model config (drop-in override):** `/setup-pstack` detects models entitled in your account (`swarm{action:"models", all:true}` / `agy models`) and writes your preferences to `~/.gemini/config/rules/pstack-models.md` (`trigger: always_on`), outside the plugin directory. Reinstalling or updating `pstack` preserves your choices.
-- **Reproducible upstream sync:** `upstream/pstack/` stays unmodified on the `upstream` vendor branch, while `overlay/` holds only 8 Antigravity-specific files. `scripts/build-antigravity-pstack.mjs` deterministically builds `pstack/` and fails if an upstream release adds an unmapped Cursor tool name or dangling link.
+| 役割 | リポジトリ | 内容・同期の関係 |
+| --- | --- | --- |
+| **大元（オリジナル `pstack`）** | [cursor/plugins (`pstack/`)](https://github.com/cursor/plugins/tree/main/pstack) | Lauren Tan (poteto) 氏による本家 `pstack`（Cursor / Claude Code 向け、Antigravity 非対応）。このリポジトリの自動 Sync・手動 Sync はここを直接追跡します。 |
+| **フォーク元（Antigravity 移植版）** | [paul-0320/pstack-antigravity](https://github.com/paul-0320/pstack-antigravity) | 本家 `pstack` を Google Antigravity (`agy`) 向けプラグインとして自動変換・検証できるようにした非公式ポート。自動 Sync の対象外のため、移植基盤側の改善が必要な場合は Git の `upstream` リモートから手動で取り込みます。 |
+| **このリポジトリ（派生フォーク）** | [hiro-mi/pstack-antigravity](https://github.com/hiro-mi/pstack-antigravity) | `paul-0320/pstack-antigravity` をフォークし、`upstream/pstack/` は無改変のまま `overlay/` とビルド時のパッチで Paseo / Codex / 実運用向けカスタムを上乗せしています。 |
 
-## Install & Update
+## このフォーク独自のカスタム（Paseo / Codex / 実運用向け）
 
-Run the same single command for both first-time installation and updating to a newer release (your `~/.gemini/config/rules/pstack-models.md` model preferences live outside the plugin folder and stay intact):
+フォーク元の Antigravity 移植機能に加えて、以下のカスタムを取り込んでいます。
+
+- **Paseo ユーザー向け（Paseo MCP 子エージェントの優先起動）**
+  - Paseo 管理下のセッションで Paseo MCP（`create_workspace` / `create_agent` など）が利用できる場合、Antigravity 内蔵の `swarm` / `invoke_subagent` より **Paseo MCP での子エージェント起動を優先**します。Paseo の画面から各ワーカーの進捗確認・介入・停止ができます。
+  - 非 Paseo 環境や、`browser` / `image-generator` など Paseo 側に相当機能がない Antigravity 専用ヘルパーは、内蔵ツールへ自動でフォールバックします。
+  - リモートホスト（`serverId`）指定時の権限承認制約（`list_pending_permissions` / `respond_to_permission` は呼び出し元デーモン限定）も明記し、事前のスコープ確認と適切な `modeId` 選択を促します。
+- **Codex ユーザー向け（全自動レビューボット対応）**
+  - 本家の PR 監視・トリアージ（`babysit` / `watch-pr`）は Cursor Bugbot 前提ですが、このフォークでは **Codex（`chatgpt-codex-connector` や `Codex Review` チェック）を含むすべての自動レビューボット**（Copilot、CodeRabbit、Gemini Code Assist、その他 `[bot]` / GraphQL `Bot` アカウント）を検出・対応対象に拡張しています。
+  - PR を引き渡し可・マージ可と判断する前に、全自動レビューボットの未解決インラインコメント（`pulls/<pr>/comments` および GraphQL `reviewThreads`）を根拠付きで判定・返信し、未対応スレッド 0 件を確認します。
+- **その他の実運用向けカスタム**
+  - **マージ方式の柔軟化と安全性強化（`shipping`）**: `--squash` 固定を廃止し、対象リポジトリの設定・履歴に合ったマージ方式を選んだうえで、検証済みコミット以外がマージされないよう `gh pr merge` に `--match-head-commit` を必須化しています。
+  - **モデル設定ファイルの安全な配置先**: Antigravity のファイル保護境界で読めない旧パスを避け、`/setup-pstack` の出力先を `~/.gemini/config/rules/pstack-models.md`（`trigger: always_on`）に修正しています。
+  - **`/reflect` の反映先を 3 層に整理**: インストール済みプラグイン（`~/.gemini/config/plugins/pstack/`）の直接編集やスキル丸ごとコピーによる更新遮断を禁止し、①対象リポジトリのテスト・lint または `AGENTS.md` / `.agents/rules/`、②プラグインリポ/フォーク宛て PR 提案、③マシン・ユーザー固有の最小設定、の 3 層へ振り分けます。
+
+## ベースとなる Antigravity 移植の特徴
+
+- **Antigravity (`agy`) 単体で動作**: 外部 CLI ラッパーや端末固有パスに依存せず、並列ワーカーやマルチモデルレビューを Antigravity 標準機能（Paseo 環境では Paseo MCP 優先）で実行します。
+- **`/swarm` コマンド衝突の回避**: 本家の `/swarm` を `/pstack-swarm` にリネームし、Antigravity 内蔵の `/swarm` と衝突しないようにしています。
+- **更新しても消えないモデル設定**: `/setup-pstack` はアカウントで利用可能なモデル（`swarm{action:"models", all:true}` / `agy models`）を検出し、プラグインフォルダ外の `~/.gemini/config/rules/pstack-models.md` へ書き出します。プラグインを再インストール・更新しても個人設定は保持されます。
+- **再現可能なビルドと検証**: `upstream/pstack/` は本家のまま無改変で保持し、`overlay/`（8 ファイル）と `scripts/build-antigravity-pstack.mjs` から `pstack/` を決定論的に生成します。本家更新で未対応の Cursor ツール名やリンク切れが発生すると検証が失敗して検知できます。
+
+## インストールとアップデート
+
+初回インストールも最新版への更新も同じコマンドで実行できます（`~/.gemini/config/rules/pstack-models.md` のモデル設定は保持されます）。
 
 ```bash
-agy plugin install https://github.com/paul-0320/pstack-antigravity/tree/main/pstack
+agy plugin install https://github.com/hiro-mi/pstack-antigravity/tree/main/pstack
 agy plugin list
 ```
 
-Validate the hosted plugin before installing:
+インストール前にプラグイン構成を厳格検証する場合:
 
 ```bash
-agy plugin validate https://github.com/paul-0320/pstack-antigravity/tree/main/pstack --strict
+agy plugin validate https://github.com/hiro-mi/pstack-antigravity/tree/main/pstack --strict
 ```
 
-### Git-tracked install (optional)
+### Git 管理で運用する場合（任意）
 
-To bind your installation directly to a local clone so `git pull` updates the active plugin in place without re-running `agy plugin install`:
+ローカルクローンへシンボリックリンクを張っておくと、`git pull` だけでインストール済みプラグインを更新できます。
 
 ```bash
-git clone https://github.com/paul-0320/pstack-antigravity.git ~/pstack-antigravity
+git clone https://github.com/hiro-mi/pstack-antigravity.git ~/pstack-antigravity
 mkdir -p ~/.gemini/config/plugins
 rm -rf ~/.gemini/config/plugins/pstack
 ln -s ~/pstack-antigravity/pstack ~/.gemini/config/plugins/pstack
 
-# Pull new upstream releases anytime (or on a schedule):
+# 更新するとき:
 git -C ~/pstack-antigravity pull --ff-only
 ```
 
-## Quick start
+## クイックスタート
 
-1. Run `/setup-pstack` in Antigravity to detect your available models and write `~/.gemini/config/rules/pstack-models.md`.
-2. Start any non-trivial task with `/poteto-mode`.
-3. See [`pstack/docs/harness/antigravity.md`](./pstack/docs/harness/antigravity.md) for the complete Cursor-to-Antigravity mapping and [`pstack/docs/guide/README.md`](./pstack/docs/guide/README.md) for the walkthrough guide.
+1. Antigravity 上で `/setup-pstack` を実行し、利用可能なモデルを検出して `~/.gemini/config/rules/pstack-models.md` を作成します。
+2. 本格的な開発・調査・修正タスクを始めるときは `/poteto-mode` から開始します。
+3. Cursor → Antigravity の詳細な対応表は [`pstack/docs/harness/antigravity.md`](./pstack/docs/harness/antigravity.md)、使い方のガイドは [`pstack/docs/guide/README.md`](./pstack/docs/guide/README.md) を参照してください。
 
-## Repository layout
+## リポジトリ構成
 
 ```text
 .
 ├── upstream/
-│   ├── UPSTREAM.json                   # Upstream commit and version record
-│   └── pstack/                         # Unmodified upstream pstack (tracked on `upstream` branch)
-├── overlay/                            # Minimal Antigravity-native overrides (8 files)
+│   ├── UPSTREAM.json                   # 本家 pstack のコミット・バージョン記録
+│   └── pstack/                         # 無改変の本家 pstack（upstream ブランチで追跡）
+├── overlay/                            # Antigravity・Paseo 向け最小オーバーレイ（8 ファイル）
 ├── scripts/
-│   ├── build-antigravity-pstack.mjs    # Deterministic generator (`--check` in CI)
-│   ├── lint-port.mjs                   # Packaging linter (paths, leaks, manifest, invariants)
-│   └── sync-upstream.sh                # Pulls new upstream releases onto `upstream` branch
-├── pstack/                             # Generated, ready-to-install Antigravity plugin
+│   ├── build-antigravity-pstack.mjs    # pstack/ の決定論的ジェネレータ兼カスタムパッチ適用（CI で --check）
+│   ├── lint-port.mjs                   # パッケージ lint（パス・漏洩・マニフェスト・カスタム回帰検査）
+│   └── sync-upstream.sh                # 本家 cursor/plugins/pstack を upstream ブランチへ取り込むスクリプト
+├── pstack/                             # 生成済みの Antigravity プラグイン本体
 └── .github/workflows/
-    ├── ci.yml                          # Drift check + packaging linter + bash syntax check
-    └── sync-upstream.yml               # 6-hour automated upstream check -> rebuild -> PR (or Issue on mapping gap)
+    ├── ci.yml                          # 生成差分チェック・lint・シェルスクリプト構文検査
+    └── sync-upstream.yml               # 6 時間ごとに本家 pstack を確認 → 再ビルド → PR 作成（失敗時は Issue 作成）
 ```
 
-## Syncing a new upstream release
+## 本家 `pstack` の同期手順
 
-### Automatic (GitHub Actions)
+### 自動同期（GitHub Actions）
 
-`.github/workflows/sync-upstream.yml` checks `cursor/plugins/pstack` every six hours at `03:23`, `09:23`, `15:23`, and `21:23 UTC`, and runs on manual **Run workflow**:
+[`.github/workflows/sync-upstream.yml`](./.github/workflows/sync-upstream.yml) は 6 時間ごと（UTC `03:23` / `09:23` / `15:23` / `21:23`）および手動の **Run workflow** で **本家 `cursor/plugins/pstack`** を確認します。
 
-- If upstream changed and `build-antigravity-pstack.mjs` + `lint-port.mjs` pass, it opens a pull request updating `upstream/pstack/`, `overlay/plugin.json`, `overlay/README.md`, `README.md`, `README.ko.md`, and `pstack/`.
-- If upstream introduced an unmapped Cursor tool name or broken link, it opens an issue with the exact failing check so the adapter can be updated before merging.
+- 本家に更新があり、`build-antigravity-pstack.mjs` と `lint-port.mjs` が通れば、`upstream/pstack/`・`overlay/plugin.json`・`overlay/README.md`・`README.md`・`pstack/` を更新する PR を自動で作成します。
+- 本家の変更で未対応の Cursor ツール名やパッチ不整合・リンク切れが起きた場合は、失敗ログ付きの Issue を自動で作成します。
+- フォーク直後は GitHub の仕様により Actions の定期実行が無効になっている場合があるため、自動同期を使う場合はリポジトリの Actions タブから有効化してください。
 
-### Manual (local vendor branch)
+### 手動同期（ローカルの `upstream` ベンダーブランチ）
 
 ```bash
 ./scripts/sync-upstream.sh
-# Inspect diff, commit on `upstream`, then merge into `main`:
+# 差分を確認して upstream ブランチにコミットし、main へマージ:
 git add upstream && git commit -m "chore(upstream): sync cursor/plugins pstack <version>"
 git checkout main && git merge upstream
-# Update `version` in overlay/plugin.json to `<upstream>+agy.1`, then rebuild and verify:
+# 必要に応じて overlay/plugin.json の version を <upstream>+agy.1 に更新して再ビルド・検証:
 node scripts/build-antigravity-pstack.mjs
 node scripts/lint-port.mjs --with-agy
 ```
 
-## Custom local overlay builds
+## ローカル独自オーバーレイの追加ビルド
 
-If you maintain local workflow overrides on top of this port, pass `--extra-overlay` and `--out` to build directly into your Antigravity plugins folder without forking the generated tree:
+このフォークの上にさらに個人用オーバーレイを重ねたい場合は、`--extra-overlay` と `--out` を指定して直接 Antigravity のプラグインフォルダへビルドできます。
 
 ```bash
 node scripts/build-antigravity-pstack.mjs \
@@ -96,8 +121,8 @@ node scripts/build-antigravity-pstack.mjs \
 agy plugin validate ~/.gemini/config/plugins/pstack --strict
 ```
 
-## Attribution and license
+## 謝辞とライセンス
 
-- Upstream `pstack` is licensed under the [MIT License](./LICENSE), Copyright (c) 2026 Lauren Tan.
-- Antigravity port automation and overlay files in this repository are likewise licensed under the [MIT License](./LICENSE).
-- This project is independent and is not affiliated with or endorsed by Cursor, Lauren Tan, or Google.
+- 大元の `pstack` は [MIT License](./LICENSE)（Copyright (c) 2026 Lauren Tan）で公開されています。
+- フォーク元 [paul-0320/pstack-antigravity](https://github.com/paul-0320/pstack-antigravity) および本リポジトリの移植スクリプト・オーバーレイファイルも同じく [MIT License](./LICENSE) です。
+- 本プロジェクトは独立した非公式フォークであり、Cursor・Lauren Tan・Google・Paseo とは公式な提携関係にありません。

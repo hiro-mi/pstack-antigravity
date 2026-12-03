@@ -73,7 +73,6 @@ jobs:
             for (const [file, re, rep] of [
               ["overlay/README.md", /upstream pstack \x60\d+\.\d+\.\d+\x60/, `upstream pstack \x60${upVer}\x60`],
               ["README.md", /\(\x60\d+\.\d+\.\d+\x60, MIT,/, `(\x60${upVer}\x60, MIT,`],
-              ["README.ko.md", /\(\x60\d+\.\d+\.\d+\x60, MIT,/, `(\x60${upVer}\x60, MIT,`],
             ]) {
               if (fs.existsSync(file)) {
                 fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(re, rep));
@@ -128,7 +127,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH"
-          git add upstream overlay/plugin.json overlay/README.md README.md README.ko.md pstack
+          git add upstream overlay/plugin.json overlay/README.md README.md pstack
           git commit -m "chore(upstream): sync pstack ${{ steps.fetch.outputs.up_version }} (${{ steps.fetch.outputs.up_commit }})"
           git push --force origin "$BRANCH"
 
