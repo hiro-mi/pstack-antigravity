@@ -34,7 +34,7 @@ agy plugin validate https://github.com/paul-0320/pstack-antigravity/tree/main/ps
 
 ## Quick start
 
-1. Run [`/setup-pstack`](./skills/setup-pstack/SKILL.md) to detect the models entitled in your Antigravity account (`swarm{action:"models", all:true}` / `agy models`) and pick a reasoning budget (`large`, `medium`, or `small`).
+1. Run [`/setup-pstack`](./skills/setup-pstack/SKILL.md) to detect available Paseo MCP providers/profiles (`list_profiles`, `list_providers`, `list_models` — e.g. `codex`, `claude`, `antigravity`) or Antigravity account models (`swarm{action:"models", all:true}` / `agy models`) and pick a reasoning budget (`large`, `medium`, or `small`).
 2. Run [`/poteto-mode`](./skills/poteto-mode/SKILL.md) before any non-trivial engineering task.
 3. New to pstack? Read the [pstack guide](./docs/guide/README.md) or run [`/poteto-help`](./skills/poteto-help/SKILL.md).
 

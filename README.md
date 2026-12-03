@@ -16,9 +16,10 @@
 
 フォーク元の Antigravity 移植機能に加えて、以下のカスタムを取り込んでいます。
 
-- **Paseo ユーザー向け（Paseo MCP 子エージェントの優先起動）**
+- **Paseo ユーザー向け（Paseo MCP 子エージェントの優先起動・マルチプロバイダモデル配置）**
   - Paseo 管理下のセッションで Paseo MCP（`create_workspace` / `create_agent` など）が利用できる場合、Antigravity 内蔵の `swarm` / `invoke_subagent` より **Paseo MCP での子エージェント起動を優先**します。Paseo の画面から各ワーカーの進捗確認・介入・停止ができます。
-  - 非 Paseo 環境や、`browser` / `image-generator` など Paseo 側に相当機能がない Antigravity 専用ヘルパーは、内蔵ツールへ自動でフォールバックします。
+  - `/setup-pstack` と `rules/pstack-models.md` は Paseo MCP のプロファイル・プロバイダ（`list_profiles` / `list_providers` / `list_models`：`codex`・`claude`・`antigravity` 等）を自動検出し、`<provider>/<model>[@<effort>]` 形式でロール別に配置できます。起動時は一致する Paseo プロファイルの `modeId` / `systemPrompt` / 検証済み `features` を引き継ぎます。
+  - 非 Paseo 環境や、`browser` / `image-generator` など Paseo 側に相当機能がない Antigravity 専用ヘルパーは、内蔵ツール・`swarm` slug へ自動でフォールバックします。
   - リモートホスト（`serverId`）指定時の権限承認制約（`list_pending_permissions` / `respond_to_permission` は呼び出し元デーモン限定）も明記し、事前のスコープ確認と適切な `modeId` 選択を促します。
 - **Codex ユーザー向け（全自動レビューボット対応）**
   - 本家の PR 監視・トリアージ（`babysit` / `watch-pr`）は Cursor Bugbot 前提ですが、このフォークでは **Codex（`chatgpt-codex-connector` や `Codex Review` チェック）を含むすべての自動レビューボット**（Copilot、CodeRabbit、Gemini Code Assist、その他 `[bot]` / GraphQL `Bot` アカウント）を検出・対応対象に拡張しています。
@@ -32,7 +33,7 @@
 
 - **Antigravity (`agy`) 単体で動作**: 外部 CLI ラッパーや端末固有パスに依存せず、並列ワーカーやマルチモデルレビューを Antigravity 標準機能（Paseo 環境では Paseo MCP 優先）で実行します。
 - **`/swarm` コマンド衝突の回避**: 本家の `/swarm` を `/pstack-swarm` にリネームし、Antigravity 内蔵の `/swarm` と衝突しないようにしています。
-- **更新しても消えないモデル設定**: `/setup-pstack` はアカウントで利用可能なモデル（`swarm{action:"models", all:true}` / `agy models`）を検出し、プラグインフォルダ外の `~/.gemini/config/rules/pstack-models.md` へ書き出します。プラグインを再インストール・更新しても個人設定は保持されます。
+- **更新しても消えないモデル設定**: `/setup-pstack` は利用可能な Paseo MCP プロバイダ／プロファイル（`list_profiles` / `list_providers` / `list_models`）や Antigravity アカウントのモデル（`swarm{action:"models", all:true}` / `agy models`）を検出し、プラグインフォルダ外の `~/.gemini/config/rules/pstack-models.md` へ書き出します。プラグインを再インストール・更新しても個人設定は保持されます。
 - **再現可能なビルドと検証**: `upstream/pstack/` は本家のまま無改変で保持し、`overlay/`（8 ファイル）と `scripts/build-antigravity-pstack.mjs` から `pstack/` を決定論的に生成します。本家更新で未対応の Cursor ツール名やリンク切れが発生すると検証が失敗して検知できます。
 
 ## インストールとアップデート
