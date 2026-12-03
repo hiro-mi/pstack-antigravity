@@ -181,6 +181,55 @@ if (!existsSync(rulePath)) {
   if (!rule.includes("~/.gemini/config/rules/pstack-models.md")) {
     fail("pstack/rules/pstack-models.md must reference drop-in override ~/.gemini/config/rules/pstack-models.md");
   }
+  if (!rule.includes("create_workspace") || !rule.includes("create_agent") || !rule.includes("respond_to_permission")) {
+    fail("pstack/rules/pstack-models.md must document Paseo MCP child-agent priority and remote serverId permission constraint");
+  }
+}
+
+const adapterPath = join(ROOT, ADAPTER_REL);
+if (!existsSync(adapterPath)) {
+  fail(`missing ${ADAPTER_REL}`);
+} else {
+  const adapter = readFileSync(adapterPath, "utf8");
+  if (!adapter.includes("create_workspace") || !adapter.includes("create_agent") || !adapter.includes("respond_to_permission")) {
+    fail(`${ADAPTER_REL} must document Paseo MCP child-agent priority and remote serverId permission constraint`);
+  }
+  if (!adapter.includes("pulls/<pr>/comments")) {
+    fail(`${ADAPTER_REL} must instruct checking all automated review bots via pulls/<pr>/comments`);
+  }
+}
+
+const shippingPath = join(PLUGIN, "skills", "poteto-mode", "playbooks", "shipping.md");
+if (!existsSync(shippingPath)) {
+  fail("missing pstack/skills/poteto-mode/playbooks/shipping.md");
+} else {
+  const shipping = readFileSync(shippingPath, "utf8");
+  if (shipping.includes("gh pr merge <pr> --squash")) {
+    fail("pstack/skills/poteto-mode/playbooks/shipping.md must not hardcode `gh pr merge <pr> --squash`");
+  }
+  if (!shipping.includes("--match-head-commit")) {
+    fail("pstack/skills/poteto-mode/playbooks/shipping.md must require `--match-head-commit` for `gh pr merge`");
+  }
+}
+
+const babysitPath = join(PLUGIN, "skills", "poteto-mode", "playbooks", "babysit.md");
+if (!existsSync(babysitPath)) {
+  fail("missing pstack/skills/poteto-mode/playbooks/babysit.md");
+} else {
+  const babysit = readFileSync(babysitPath, "utf8");
+  if (!babysit.includes("pulls/<pr>/comments") || !babysit.includes("automated review bot")) {
+    fail("pstack/skills/poteto-mode/playbooks/babysit.md must require triaging all automated review bot inline root threads");
+  }
+}
+
+const watchPrGithubPath = join(PLUGIN, "skills", "poteto-mode", "scripts", "watch-pr", "github.ts");
+if (!existsSync(watchPrGithubPath)) {
+  fail("missing pstack/skills/poteto-mode/scripts/watch-pr/github.ts");
+} else {
+  const watchPrGithub = readFileSync(watchPrGithubPath, "utf8");
+  if (!watchPrGithub.includes("export function isReviewBot(") || !watchPrGithub.includes("author { __typename login }")) {
+    fail("pstack/skills/poteto-mode/scripts/watch-pr/github.ts must detect generic automated review bots via __typename and isReviewBot");
+  }
 }
 
 const setupSkillPath = join(PLUGIN, "skills", "setup-pstack", "SKILL.md");

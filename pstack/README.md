@@ -13,7 +13,7 @@
 
 This port requires **only Antigravity (`agy`)** — no external CLI wrappers, no hardcoded home paths, and no Cursor-only plugins.
 
-- Parallel workers and multi-vendor panels run natively through Antigravity's built-in `swarm` tool and `invoke_subagent`.
+- Parallel workers and multi-vendor panels run natively through Antigravity's built-in `swarm` tool and `invoke_subagent`, and prefer Paseo MCP (`create_workspace` / `create_agent`) when running inside a Paseo-managed session.
 - Upstream `/swarm` is renamed to `/pstack-swarm` to avoid colliding with Antigravity's built-in `/swarm` command.
 - Cursor-only features (Cursor Automations, Bugbot, `cursor-team-kit`, Cloud Agents) are mapped to Antigravity equivalents or skipped with a one-line note per [`docs/harness/antigravity.md`](./docs/harness/antigravity.md).
 

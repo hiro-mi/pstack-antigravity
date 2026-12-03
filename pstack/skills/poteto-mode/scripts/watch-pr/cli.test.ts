@@ -151,6 +151,42 @@ describe("rendering", () => {
       "| [#1](https://github.com/owner/repo/pull/1) | \u2014 | \u2014 | ✅ merged |"
     );
   });
+
+  it("renders isReviewBot alongside isBugBot for review-thread blockers", () => {
+    const blocker = {
+      schemaVersion: 1,
+      sequence: 2,
+      observedAt: "2026-07-26T00:00:00.000Z",
+      mode: "single",
+      kind: "BLOCKER",
+      terminal: true,
+      exitCode: 3,
+      blocker: {
+        kind: "review-threads",
+        pr: context,
+        threads: [
+          {
+            id: "thread-codex",
+            firstComment: {
+              authorLogin: "chatgpt-codex-connector",
+              authorType: "Bot",
+              body: "P1: Guard null input",
+              path: "src/app.ts",
+              line: 12,
+              createdAt: "now",
+            },
+            isReviewBot: true,
+            isBugbot: false,
+            bugbotReviewPasses: 0,
+          },
+        ],
+      },
+    } satisfies WatcherVerdict;
+    const rendered = renderPretty(blocker);
+    expect(rendered).toContain(
+      "isReviewBot=true isBugBot=false bugbotReviewPasses=0"
+    );
+  });
 });
 
 describe("main", () => {

@@ -134,6 +134,32 @@ describe("snapshot query planning", () => {
     expect(failed.calls).toContain("commitRollups");
   });
 
+  it("detects non-Bugbot automated review checks as reviewAutomationRunning", async () => {
+    const codex = await readSnapshot({
+      reader: fakeReader({
+        fastPath: { kind: "checks", checks: [pendingCheck("Codex Review")] },
+      }),
+      context: context(6),
+      pendingHistory: "omit",
+      allowDraft: false,
+    });
+    expect(codex.kind).toBe("open");
+    if (codex.kind !== "open") throw new Error("expected open snapshot");
+    expect(codex.reviewAutomationRunning).toBe(true);
+
+    const plainCi = await readSnapshot({
+      reader: fakeReader({
+        fastPath: { kind: "checks", checks: [pendingCheck("unit-tests")] },
+      }),
+      context: context(7),
+      pendingHistory: "omit",
+      allowDraft: false,
+    });
+    expect(plainCi.kind).toBe("open");
+    if (plainCi.kind !== "open") throw new Error("expected open snapshot");
+    expect(plainCi.reviewAutomationRunning).toBe(false);
+  });
+
   it("short-circuits merged rows before threads and checks", async () => {
     const reader = fakeReader({
       facts: { state: "MERGED", mergedAt: "2026-07-26T00:00:00Z" },
