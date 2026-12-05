@@ -1,6 +1,6 @@
 # pstack-antigravity
 
-> 本家 [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`0.15.50`, MIT, [Lauren Tan / poteto](https://x.com/poteto)) の非公式 Google Antigravity 移植版 [paul-0320/pstack-antigravity](https://github.com/paul-0320/pstack-antigravity) をフォークし、**Paseo ユーザー・Codex ユーザー向けの実運用カスタム**を追加したリポジトリです。
+> 本家 [pstack](https://github.com/cursor/plugins/tree/main/pstack) (`0.15.51`, MIT, [Lauren Tan / poteto](https://x.com/poteto)) の非公式 Google Antigravity 移植版 [paul-0320/pstack-antigravity](https://github.com/paul-0320/pstack-antigravity) をフォークし、**Paseo ユーザー・Codex ユーザー向けの実運用カスタム**を追加したリポジトリです。
 
 ## 大元・フォーク元との関係
 
