@@ -192,6 +192,16 @@ if (!existsSync(rulePath)) {
   ) {
     fail("pstack/rules/pstack-models.md must document Paseo MCP provider/model[@effort] targets, profile/capability discovery, and non-Paseo fallback");
   }
+  if (
+    !rule.includes("disabled:") ||
+    !rule.includes("disabled-skip") ||
+    !rule.includes("disabled-fallback") ||
+    !rule.includes("usageReportIds") ||
+    !rule.includes("usage-fallback") ||
+    !rule.includes("claude-fable-*")
+  ) {
+    fail("pstack/rules/pstack-models.md must document disabled: exclusion, list_profiles usageReportIds handling, and claude-fable-* opt-in policy");
+  }
 }
 
 const adapterPath = join(ROOT, ADAPTER_REL);
@@ -210,6 +220,9 @@ if (!existsSync(adapterPath)) {
     !adapter.includes("non-Paseo fallback")
   ) {
     fail(`${ADAPTER_REL} must document Paseo MCP provider/model[@effort] resolution and non-Paseo fallback`);
+  }
+  if (!adapter.includes("disabled:") || !adapter.includes("usageReportIds") || !adapter.includes("claude-fable-*")) {
+    fail(`${ADAPTER_REL} must document disabled: exclusion, list_profiles usageReportIds awareness, and claude-fable-* opt-in policy`);
   }
   if (!adapter.includes("pulls/<pr>/comments")) {
     fail(`${ADAPTER_REL} must instruct checking all automated review bots via pulls/<pr>/comments`);
@@ -277,6 +290,14 @@ if (!existsSync(setupSkillPath)) {
     !setupSkill.includes("<provider>/<model>[@<effort>]")
   ) {
     fail("pstack/skills/setup-pstack/SKILL.md must support Paseo MCP provider/profile discovery and <provider>/<model>[@<effort>] targets");
+  }
+  if (
+    !setupSkill.includes("disabled:") ||
+    !setupSkill.includes("usageReportIds") ||
+    !setupSkill.includes("claude-fable-*") ||
+    !setupSkill.includes("Adversarial review")
+  ) {
+    fail("pstack/skills/setup-pstack/SKILL.md must document disabled: pause filter, list_profiles usageReportIds, claude-fable-* opt-in, and separate adversarial review (interrogate reviewers) setup");
   }
 }
 
