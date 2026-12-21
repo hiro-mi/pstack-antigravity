@@ -18,7 +18,8 @@
 
 - **Paseo ユーザー向け（Paseo MCP 子エージェントの優先起動・マルチプロバイダモデル配置）**
   - Paseo 管理下のセッションで Paseo MCP（`create_workspace` / `create_agent` など）が利用できる場合、Antigravity 内蔵の `swarm` / `invoke_subagent` より **Paseo MCP での子エージェント起動を優先**します。Paseo の画面から各ワーカーの進捗確認・介入・停止ができます。
-  - `/setup-pstack` と `rules/pstack-models.md` は Paseo MCP のプロファイル・プロバイダ（`list_profiles` / `list_providers` / `list_models`：`codex`・`claude`・`antigravity` 等）を自動検出し、`<provider>/<model>[@<effort>]` 形式でロール別に配置できます。起動時は一致する Paseo プロファイルの `modeId` / `systemPrompt` / 検証済み `features` を引き継ぎます。
+  - `/setup-pstack` と `rules/pstack-models.md` は Paseo MCP のプロファイル・プロバイダ（`list_profiles` / `list_providers` / `list_models`：`codex`・`claude`・`antigravity` 等）およびプロファイルの使用率レポート（`usage`）を検出し、`<provider>/<model>[@<effort>]` 形式でロール別に配置できます。起動時は一致する Paseo プロファイルの `modeId` / `systemPrompt` / 検証済み `features` を引き継ぎます。
+  - `disabled:` 行（例: `disabled: claude`）による一時停止フィルタに対応し、各ロール行を書き換えずに全ロール・パネル（`interrogate reviewers` / `arena`）・審判・フォールバックから対象プロバイダ／モデルを一括除外できます。また `/setup-pstack` では敵対的レビュー（`interrogate reviewers`）と `arena` 系を分けて設定し、`claude-fable-*` は明示選択時のみ組み込むオプトイン扱いにしています。
   - 非 Paseo 環境や、`browser` / `image-generator` など Paseo 側に相当機能がない Antigravity 専用ヘルパーは、内蔵ツール・`swarm` slug へ自動でフォールバックします。
   - リモートホスト（`serverId`）指定時の権限承認制約（`list_pending_permissions` / `respond_to_permission` は呼び出し元デーモン限定）も明記し、事前のスコープ確認と適切な `modeId` 選択を促します。
 - **Codex ユーザー向け（全自動レビューボット対応）**
