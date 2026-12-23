@@ -13,6 +13,9 @@ const PLUGIN = join(ROOT, "pstack");
 const OVERLAY = join(ROOT, "overlay");
 const ADAPTER_REL = "pstack/docs/harness/antigravity.md";
 
+// list_profiles quota awareness: the same line must tie list_profiles to exhausted providers.
+const USAGE_AWARE_RE = /list_profiles[^\n]*\bexhausted\b/;
+
 const BINARY_EXTS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".pdf", ".zip"]);
 
 const FORBIDDEN_PATTERNS = [
@@ -192,15 +195,8 @@ if (!existsSync(rulePath)) {
   ) {
     fail("pstack/rules/pstack-models.md must document Paseo MCP provider/model[@effort] targets, profile/capability discovery, and non-Paseo fallback");
   }
-  if (
-    !rule.includes("disabled:") ||
-    !rule.includes("disabled-skip") ||
-    !rule.includes("disabled-fallback") ||
-    !rule.includes("usageReportIds") ||
-    !rule.includes("usage-fallback") ||
-    !rule.includes("claude-fable-*")
-  ) {
-    fail("pstack/rules/pstack-models.md must document disabled: exclusion, list_profiles usageReportIds handling, and claude-fable-* opt-in policy");
+  if (!rule.includes("disabled:") || !USAGE_AWARE_RE.test(rule)) {
+    fail("pstack/rules/pstack-models.md must document the disabled: pause filter and skipping providers that list_profiles reports as exhausted");
   }
 }
 
@@ -221,8 +217,8 @@ if (!existsSync(adapterPath)) {
   ) {
     fail(`${ADAPTER_REL} must document Paseo MCP provider/model[@effort] resolution and non-Paseo fallback`);
   }
-  if (!adapter.includes("disabled:") || !adapter.includes("usageReportIds") || !adapter.includes("claude-fable-*")) {
-    fail(`${ADAPTER_REL} must document disabled: exclusion, list_profiles usageReportIds awareness, and claude-fable-* opt-in policy`);
+  if (!adapter.includes("disabled:") || !USAGE_AWARE_RE.test(adapter)) {
+    fail(`${ADAPTER_REL} must document the disabled: pause filter and skipping providers that list_profiles reports as exhausted`);
   }
   if (!adapter.includes("pulls/<pr>/comments")) {
     fail(`${ADAPTER_REL} must instruct checking all automated review bots via pulls/<pr>/comments`);
@@ -293,11 +289,12 @@ if (!existsSync(setupSkillPath)) {
   }
   if (
     !setupSkill.includes("disabled:") ||
-    !setupSkill.includes("usageReportIds") ||
-    !setupSkill.includes("claude-fable-*") ||
-    !setupSkill.includes("Adversarial review")
+    !USAGE_AWARE_RE.test(setupSkill) ||
+    !setupSkill.includes("Adversarial review") ||
+    !/^interrogate reviewers:/m.test(setupSkill) ||
+    !/^arena runners:/m.test(setupSkill)
   ) {
-    fail("pstack/skills/setup-pstack/SKILL.md must document disabled: pause filter, list_profiles usageReportIds, claude-fable-* opt-in, and separate adversarial review (interrogate reviewers) setup");
+    fail("pstack/skills/setup-pstack/SKILL.md must document the disabled: pause filter, list_profiles quota awareness, and interrogate reviewers configured separately from arena");
   }
 }
 

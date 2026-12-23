@@ -14,7 +14,7 @@ Write `~/.gemini/config/rules/pstack-models.md`, a user-owned drop-in override r
 Detect models from the active execution backend(s):
 
 1. **Paseo MCP (preferred when available in the session):**
-   - Call `list_profiles` first to inspect the user's configured launch profiles (`name`, `provider`, `model`, `thinkingOptionId`, `modeId`, `notes`) **and any host `usage` reports** referenced by `usageReportIds` (note tight or exhausted windows such as `remainingPct <= 15%`, `resetsAt`, and whether `extra_usage` is disabled).
+   - Call `list_profiles` first to inspect the user's configured launch profiles (`name`, `provider`, `model`, `thinkingOptionId`, `modeId`, `notes`), plus any host usage data `list_profiles` includes, so tight or exhausted quotas can be shown in step 3(b).
    - Call `list_providers` to find every provider with `status: "available"` (for example `codex`, `claude`, `antigravity`, `opencode`).
    - Call `list_models` for each relevant available provider (at minimum `codex`, `claude`, `antigravity`, plus any provider referenced by `list_profiles` or requested by the user) to verify exact model IDs and supported `thinkingOptions` (capped at `xhigh`; ignore `max` and `ultra`).
    - Represent Paseo model choices in `<provider>/<model>@<effort>` format (or `<provider>/<model>` if the model exposes no `thinkingOptions`), for example `codex/gpt-6.3-astra@xhigh`, `claude/claude-opus-5-5@xhigh`, or `antigravity/gemini-4-neon@xhigh`. At launch time, matching profiles from `list_profiles` supply `modeId`, `systemPrompt`, and verified `features` automatically.
@@ -29,15 +29,15 @@ Never write a real target or slug you have not confirmed is available in step 1.
 
 Check whether `~/.gemini/config/rules/pstack-models.md` already exists.
 
-- **If it exists:** Read its `# budget` line, any active `disabled:` line, and all role lines as the current choices. Drop retired role names not listed in step 5 (such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`), and migrate any `swarm workers` line to `pstack-swarm workers`. Keep `interrogate reviewers`, `arena runners`, and `arena cross-judge pool` independent — never overwrite one with another on re-runs. Note any dropped/migrated lines, tight/exhausted quotas from `list_profiles` `usage`, or newly available Paseo providers/profiles in step 3(d) without silently overwriting existing choices.
+- **If it exists:** Read its `# budget` line, any active `disabled:` line, and all role lines as the current choices. Drop retired role names not listed in step 5 (such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`), and migrate any `swarm workers` line to `pstack-swarm workers`. Keep `interrogate reviewers`, `arena runners`, and `arena cross-judge pool` independent — never overwrite one with another on re-runs. Note any dropped/migrated lines or newly available Paseo providers/profiles in step 3(d) without silently overwriting existing choices.
 - **If it does not exist:** Build initial proposals from the detected models in step 1:
-  - Identify the **standard flagship** target (at or below `xhigh`) per vendor family in the detected set. **Keep `claude-fable-*` opt-in**: do not auto-propose `claude-fable-*` as the default Anthropic seat — propose the standard Anthropic flagship (such as `claude/claude-opus-5-5@xhigh` in Paseo or `claude-opus-5-5-high` in `swarm`) unless the user explicitly chooses Fable.
-    - In a Paseo MCP session, prefer `<provider>/<model>@<effort>` targets backed by configured `list_profiles` or verified standard flagships per available vendor family (for example OpenAI `codex/gpt-6.3-astra@xhigh` or latest `gpt-*-astra`, Anthropic `claude/claude-opus-5-5@xhigh`, and Google Gemini `antigravity/gemini-4-neon@xhigh`).
-    - Outside Paseo, use the top detected standard Antigravity `swarm` slug per vendor family (for example Gemini `gemini-4-neon-xhigh`, Claude `claude-opus-5-5-high`, and GPT if present).
+  - Identify each vendor family's **standard coding/review flagship** (at or below `xhigh`) in the detected set. Leave ultra-high-cost or exception-tier models opt-in: propose them only when the user asks.
+    - In a Paseo MCP session, prefer `<provider>/<model>@<effort>` targets backed by configured `list_profiles`, or the verified standard flagship per available vendor family (for example OpenAI via `codex/*`, Anthropic via `claude/*`, and Google Gemini via `antigravity/gemini-*`).
+    - Outside Paseo, use the top detected standard Antigravity `swarm` slug per vendor family (for example Gemini such as `gemini-4-neon-xhigh`, Claude such as `claude-opus-5-5-high`, and GPT if present).
   - For single-seat roles (`design and plan (architect, multi-phase-plan)`, `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `pstack-swarm workers`), propose a top detected standard coding/planning target or `inherit-parent`.
   - For `judgment and prose`, propose `inherit-parent`.
-  - For **adversarial review** (`interrogate reviewers` — runs frequently on PRs and diffs via `/interrogate`), propose one standard flagship per available vendor family (for example Astra + Opus + Neon, excluding `claude-fable-*` by default; at least 2 entries).
-  - For **Arena bakeoff & judge** (`arena runners` and `arena cross-judge pool` — configured separately from `interrogate reviewers`), propose one standard flagship per available vendor family (users may explicitly opt into `claude-fable-*` for Arena without affecting `interrogate reviewers`).
+  - For **adversarial review** (`interrogate reviewers`, run often by `/interrogate`), propose one standard flagship per available vendor family (at least 2 entries, repeating or including `inherit-parent` only if a single vendor is available).
+  - For **Arena** (`arena runners`, `arena cross-judge pool`), configured independently of `interrogate reviewers`, propose one standard flagship per available vendor family, ordering the cross-judge pool by capability so Arena can always pick a vendor different from the parent session. An exception-tier model the user opts into for one group does not change the other.
 
 ### 3. Budget, pauses, map, and confirm
 
@@ -47,7 +47,7 @@ Check whether `~/.gemini/config/rules/pstack-models.md` already exists.
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Ask about temporary provider/model pauses (`disabled:`).** Summarize any current `disabled:` line and any tight or exhausted quota windows reported by `list_profiles` `usage` (including reset times and any alternate quota pool such as `antigravity/claude-opus-5-5@high`). Ask via `ask_question` whether to pause any provider or model (for example `claude` or `claude/claude-fable-5-2`) using the `disabled:` line, which hard-blocks matching targets across all roles, panels, `auto`, and fallbacks without deleting the underlying role configuration.
+**(b) Ask about pauses (`disabled:`).** Show any current `disabled:` line and any tight or exhausted quotas that `list_profiles` reports (with reset times when given). Ask via `ask_question` whether to pause a provider or `<provider>/<model>` target with `disabled:` (for example `disabled: claude`), which excludes it from every role, panel, `auto` pick, and fallback without deleting role lines.
 
 **(c) Apply the budget.** Keep any role the user explicitly customized by vendor/provider/model or alias (`inherit-parent`, `auto`) on re-runs, and keep `interrogate reviewers`, `arena runners`, and `arena cross-judge pool` independent. Move each real target's effort on the ladder `xhigh` > `high` > `medium` > `low`: `large` keeps the top effort (capped at `xhigh`), `medium` lowers one step, and `small` lowers two steps (never write `max` or `ultra`).
 
@@ -61,7 +61,7 @@ Check whether `~/.gemini/config/rules/pstack-models.md` already exists.
 3. **Adversarial review (`interrogate reviewers` — `/interrogate`)**, clearly separated from Arena so the user can customize review models independently
 4. **Arena bakeoff & judge (`arena runners`, `arena cross-judge pool`)**
 
-Note matching Paseo profile names, mark any unavailable entry as needing a choice, and list any dropped/migrated lines or newly available Paseo providers/profiles from step 2. Ask via `ask_question` whether to accept as-is or adjust specific groups/roles (`interrogate reviewers`, `arena` roles, single-seat roles, or `disabled:`), offering the detected Paseo `<provider>/<model>@<effort>` targets (highlighting configured profiles and noting `claude-fable-*` as opt-in), plain Antigravity slugs when relevant, plus `inherit-parent` and `auto`. Note that `interrogate reviewers` and `arena runners` spawn one worker per non-disabled listed entry, while `arena cross-judge pool` picks the first non-disabled entry from a vendor different from the parent session (`inherit-parent` and `auto` never act as a cross-vendor judge, and `claude-opus` and `claude-fable` count as one vendor).
+Note matching Paseo profile names, mark any unavailable entry as needing a choice, and list any dropped/migrated lines or newly available Paseo providers/profiles from step 2. Ask via `ask_question` whether to accept as-is or adjust specific groups/roles (`interrogate reviewers`, `arena` roles, single-seat roles, or `disabled:`), offering the detected Paseo `<provider>/<model>@<effort>` targets (highlighting configured profiles and marking exception-tier models as opt-in), plain Antigravity slugs when relevant, plus `inherit-parent` and `auto`. Note that `interrogate reviewers` and `arena runners` spawn one worker per non-disabled listed entry, while `arena cross-judge pool` picks the first non-disabled entry from a vendor different from the parent session (`inherit-parent` and `auto` never act as a cross-vendor judge, and `claude-opus` and `claude-fable` count as one vendor).
 
 ### 4. Validate
 
@@ -71,7 +71,7 @@ Every role entry written must satisfy one of:
 - A Paseo `<provider>/<model>[@<effort>]` target whose `<provider>` is `available` in `list_providers`, whose `<model>` appears in `list_models(provider)` (or `list_profiles`), and whose `@<effort>` (if present) is in that model's supported `thinkingOptions` at `xhigh` or below.
 - A plain Antigravity slug that appears in the step 1 detected set (`swarm{action:"models", all:true}` / `agy models`) at `xhigh` or below.
 
-For `disabled:` (when active), confirm each token is a valid provider ID, `<provider>/<model>` (or `<provider>/<prefix>*`) pattern, or `vendor:<family>` token, and confirm that at least one usable non-disabled target remains for the user's active workflow.
+For an active `disabled:` line, confirm each entry names a detected provider or a verified `<provider>/<model>` target, and that at least one usable enabled target remains.
 
 If any chosen entry is unavailable or invalid, stop and ask again.
 
@@ -93,8 +93,7 @@ trigger: always_on
 #   - Paseo MCP: `<provider>/<model>@<effort>` (e.g. `codex/gpt-6.3-astra@xhigh`, `claude/claude-opus-5-5@xhigh`, `antigravity/gemini-4-neon@xhigh`)
 #   - Pure Antigravity swarm slug: `<model-slug>` (e.g. `gemini-4-neon-xhigh`, `claude-opus-5-5-high`)
 #   - Alias: `inherit-parent` or `auto` (runs on the parent session model)
-# Temporary pause filter (hard-blocks matching providers/models across all roles, panels, auto, and fallbacks):
-#   - Uncomment `disabled:` to pause without editing per-role lines (e.g. `disabled: claude`, `disabled: claude/claude-fable-5-2`, `disabled: vendor:anthropic`)
+# Pause filter: uncomment `disabled:` to exclude providers or `<provider>/<model>` targets from all roles, panels, auto, and fallbacks (e.g. `disabled: claude`).
 # defaults: 3
 # budget: large (xhigh)
 # disabled: claude
