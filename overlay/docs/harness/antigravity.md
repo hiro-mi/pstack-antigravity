@@ -30,10 +30,16 @@ When Paseo MCP is available in the session, prefer `create_workspace` + `create_
 | `environment: "cloud"` | An isolated workspace: `swarm` or `invoke_subagent` with `workspace:"branch"` (a full clone including uncommitted changes). Name the branch or commit the worker should check out. |
 | `environment: "local"` | `workspace:"inherit"`. |
 | `cloud_base_branch: <b>` | Instruct the worker in its brief to check out `<b>` first. |
-| `run_in_background: true` | Omit. Paseo MCP `create_agent` (`notifyOnFinish: true` by default), built-in `swarm` workers, and `invoke_subagent` all run asynchronously; stop calling tools and wait for completion notifications. |
+| `run_in_background: true` | Omit. Paseo MCP `create_agent`, built-in `swarm` workers, and `invoke_subagent` all run asynchronously. Wait for completion notifications without polling. |
 | `resume` | Spawn a fresh worker with the prior result pasted into its brief. To continue a live worker, use `send_agent_prompt` (Paseo MCP), `send_message` (subagent), or `post_message` (swarm). |
 | `file_attachments` | List the file paths in the brief. For the `browser` subagent, stage files under `<artifact-dir>/browser_sandbox/references/`. |
 | Project worker (Cursor Projects) | A Paseo MCP child agent (`create_workspace` + `create_agent`) when Paseo MCP is available, otherwise a built-in `swarm` worker. |
+
+### Paseo MCP child agents
+
+- **Coordination.** When agents run in parallel, check active siblings with `list_agents` before taking on overlapping work or editing shared files. Before proposing changes to external scripts or tools, trace symlinks or sync rules to identify the owning repository and direct the proposal there.
+- **Launch.** Pass `provider: "<provider>/<model>"` to `create_agent`. Pass `settings` as a JSON object, never a JSON-encoded string. Use `workspaceId` for placement and omit `cwd`.
+- **Waiting.** Wait for the completion notification without polling. Keep `subscribe: true` (the `create_agent` default for attached children with `detached: false`). For long waits, set a single one-shot `schedule` timer (`DurationSeconds` with `TimerCondition: "any"`) in case context compaction or delivery delays hide the notification. If the timer fires first, check the child's status once.
 
 ## Models
 
