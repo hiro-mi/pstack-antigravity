@@ -171,6 +171,18 @@ if (!existsSync(pstackSwarmPath)) {
   fail("pstack/skills/pstack-swarm/SKILL.md frontmatter must declare name: pstack-swarm");
 }
 
+function checkPaseoChildren(rel, text) {
+  if (!text.includes("create_workspace") || !text.includes("create_agent") || !text.includes("respond_to_permission")) {
+    fail(`${rel} must document Paseo MCP child-agent priority and remote serverId permission constraint`);
+  }
+  if (text.includes("notifyOnFinish") || !text.includes("subscribe: true") || !text.includes("detached: false")) {
+    fail(`${rel} must use subscribe for attached Paseo children and omit the obsolete notifyOnFinish field`);
+  }
+  for (const field of ["workspaceId", "list_agents", "DurationSeconds", 'TimerCondition: "any"']) {
+    if (!text.includes(field)) fail(`${rel} must document ${field} for Paseo child agents`);
+  }
+}
+
 const rulePath = join(PLUGIN, "rules", "pstack-models.md");
 if (!existsSync(rulePath)) {
   fail("missing pstack/rules/pstack-models.md");
@@ -182,9 +194,7 @@ if (!existsSync(rulePath)) {
   if (!rule.includes("~/.gemini/config/rules/pstack-models.md")) {
     fail("pstack/rules/pstack-models.md must reference drop-in override ~/.gemini/config/rules/pstack-models.md");
   }
-  if (!rule.includes("create_workspace") || !rule.includes("create_agent") || !rule.includes("respond_to_permission")) {
-    fail("pstack/rules/pstack-models.md must document Paseo MCP child-agent priority and remote serverId permission constraint");
-  }
+  checkPaseoChildren("pstack/rules/pstack-models.md", rule);
   if (
     !rule.includes("<provider>/<model>[@<effort>]") ||
     !rule.includes("list_profiles") ||
@@ -205,9 +215,7 @@ if (!existsSync(adapterPath)) {
   fail(`missing ${ADAPTER_REL}`);
 } else {
   const adapter = readFileSync(adapterPath, "utf8");
-  if (!adapter.includes("create_workspace") || !adapter.includes("create_agent") || !adapter.includes("respond_to_permission")) {
-    fail(`${ADAPTER_REL} must document Paseo MCP child-agent priority and remote serverId permission constraint`);
-  }
+  checkPaseoChildren(ADAPTER_REL, adapter);
   if (
     !adapter.includes("<provider>/<model>[@<effort>]") ||
     !adapter.includes("list_profiles") ||
